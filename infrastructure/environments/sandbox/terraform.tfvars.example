@@ -1,0 +1,3 @@
+aws_region  = "ap-southeast-1"
+environment = "sandbox"
+owner       = "replace-with-your-name"

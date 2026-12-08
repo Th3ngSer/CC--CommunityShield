@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+**/node_modules
+**/.next
+**/dist
+coverage
+.terraform
+*.tfstate*
+.env
+.env.*
+!**/.env.example
+docs

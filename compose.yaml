@@ -1,0 +1,65 @@
+name: communityshield
+
+services:
+  postgres:
+    image: postgres:17.7-alpine3.23
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-communityshield}
+      POSTGRES_USER: ${POSTGRES_USER:-communityshield}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-communityshield} -d ${POSTGRES_DB:-communityshield}',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-communityshield}:${POSTGRES_PASSWORD:-local-development-only}@postgres:5432/${POSTGRES_DB:-communityshield}
+      DATABASE_SSL: 'false'
+      UPLOAD_DRIVER: local
+      LOCAL_UPLOAD_PATH: /app/.local-storage/uploads
+    ports:
+      - '127.0.0.1:${API_PORT:-3001}:3001'
+    volumes:
+      - local-uploads:/app/.local-storage/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:3001
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [backend]
+
+volumes:
+  postgres-data:
+  local-uploads:
+
+networks:
+  backend:
+    internal: false

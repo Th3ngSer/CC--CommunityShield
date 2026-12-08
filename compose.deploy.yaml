@@ -1,0 +1,62 @@
+name: communityshield-deploy
+
+services:
+  proxy:
+    image: nginx:1.28.0-alpine3.21
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    volumes:
+      - ./deploy/proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks: [frontend]
+    logging: &cloudwatch-logging
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION:?AWS_REGION is required}
+        awslogs-group: ${CLOUDWATCH_LOG_GROUP:?CLOUDWATCH_LOG_GROUP is required}
+        awslogs-create-group: 'false'
+        tag: '{{.Name}}/{{.ID}}'
+
+  web:
+    image: ${ECR_WEB_REPOSITORY:?ECR_WEB_REPOSITORY is required}:${IMAGE_TAG:?IMAGE_TAG is required}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3001
+    expose: ['3000']
+    networks: [frontend]
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging: *cloudwatch-logging
+
+  api:
+    image: ${ECR_API_REPOSITORY:?ECR_API_REPOSITORY is required}:${IMAGE_TAG:?IMAGE_TAG is required}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:?WEB_ORIGIN is required}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be injected from approved secret storage}
+      DATABASE_SSL: 'true'
+      AWS_REGION: ${AWS_REGION:?AWS_REGION is required}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:?S3_BUCKET_NAME is required}
+      SNS_TOPIC_ARN: ${SNS_TOPIC_ARN:?SNS_TOPIC_ARN is required}
+    expose: ['3001']
+    networks: [frontend]
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3001/api/v1/health']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging: *cloudwatch-logging
+
+networks:
+  frontend:
+    internal: false

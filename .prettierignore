@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+coverage
+.terraform
+*.tfstate*
+*.tfplan
+package-lock.json
+**/next-env.d.ts

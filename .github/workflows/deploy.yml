@@ -1,0 +1,90 @@
+name: Deploy application template
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Approved GitHub environment
+        type: choice
+        options: [dev, demo]
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Require explicit repository configuration
+        env:
+          DEPLOYMENT_ENABLED: ${{ vars.DEPLOYMENT_ENABLED }}
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_WEB_REPOSITORY: ${{ vars.ECR_WEB_REPOSITORY }}
+          ECR_API_REPOSITORY: ${{ vars.ECR_API_REPOSITORY }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          APPLICATION_URL: ${{ vars.APPLICATION_URL }}
+        run: |
+          test "$DEPLOYMENT_ENABLED" = "true" || { echo "Deployment is disabled."; exit 1; }
+          test -n "$AWS_ROLE_ARN" -a -n "$AWS_REGION" || { echo "AWS OIDC configuration is missing."; exit 1; }
+          test -n "$ECR_WEB_REPOSITORY" -a -n "$ECR_API_REPOSITORY" || { echo "ECR configuration is missing."; exit 1; }
+          test -n "$EC2_INSTANCE_ID" -a -n "$APPLICATION_URL" || { echo "Deployment target is missing."; exit 1; }
+
+  images:
+    needs: guard
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    strategy:
+      matrix:
+        include:
+          - app: web
+            repository_var: ECR_WEB_REPOSITORY
+          - app: api
+            repository_var: ECR_API_REPOSITORY
+    steps:
+      - uses: actions/checkout@v6.0.1
+      - uses: aws-actions/configure-aws-credentials@v5.1.1
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2.0.1
+      - uses: docker/setup-buildx-action@v3.12.0
+      - uses: docker/build-push-action@v6.18.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          tags: ${{ vars[matrix.repository_var] }}:${{ github.sha }}
+          provenance: true
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5.1.1
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy immutable tag through SSM
+        env:
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          command_id=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters "commands=['sudo /opt/communityshield/deploy.sh $IMAGE_TAG']" \
+            --query 'Command.CommandId' --output text)
+          aws ssm wait command-executed --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID"
+      - name: Smoke test
+        env:
+          APPLICATION_URL: ${{ vars.APPLICATION_URL }}
+        run: curl --fail --retry 8 --retry-delay 10 "${APPLICATION_URL%/}/api/v1/health"
