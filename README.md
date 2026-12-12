@@ -28,6 +28,7 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 npm ci
 docker compose up -d postgres
+npm run db:migrate
 npm run dev
 ```
 
@@ -58,6 +59,13 @@ Terraform validation requires the `terraform` CLI and performs no plan or
 apply. See [docs/setup.md](docs/setup.md),
 [docs/architecture.md](docs/architecture.md), and
 [docs/deployment.md](docs/deployment.md) for details.
+
+## Teammate guide
+
+New contributors can follow [docs/contributing.md](docs/contributing.md) for
+first-run commands, task ownership, branch and pull-request steps, and Terraform
+collaboration rules. The [Week 1 evidence](docs/evidence/week1-foundation.md)
+shows the local checks already observed on one checkout.
 
 ## Safety and scope
 

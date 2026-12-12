@@ -19,6 +19,15 @@ npm run db:migrate
 npm run dev
 ```
 
+The migration CLI reads `DATABASE_URL` from `apps/api/.env` (or an already set
+environment variable). The password in that URL must match `POSTGRES_PASSWORD`
+in the root `.env` used by Compose, and the URL port must match `POSTGRES_PORT`
+(`55432` in the examples). Keep `localhost` in the URL for a host-run migration;
+the `postgres` hostname works only inside the Compose network. If
+you change the database password after the PostgreSQL volume is initialized,
+update the database user's password too; changing `.env` alone does not update
+an existing database.
+
 There are no migrations until the ERD is approved, so `db:migrate` currently
 reports that nothing is pending. Open `http://localhost:3000`; direct API health
 is `http://localhost:3001/api/v1/health` and should return `status: "ok"`.
