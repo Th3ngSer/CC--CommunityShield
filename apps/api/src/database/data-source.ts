@@ -1,5 +1,9 @@
 import 'reflect-metadata';
+import { config } from 'dotenv';
 import { DataSource } from 'typeorm';
+
+// The TypeORM CLI loads this file directly, without Nest's ConfigModule.
+config({ quiet: true });
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {

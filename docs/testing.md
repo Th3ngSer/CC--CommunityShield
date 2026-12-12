@@ -1,5 +1,8 @@
 # Testing and validation
 
+The recorded Week 1 local startup and health results are in
+[Week 1 foundation verification](evidence/week1-foundation.md).
+
 Run from the repository root:
 
 ```bash
