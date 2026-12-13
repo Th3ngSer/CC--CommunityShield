@@ -14,7 +14,7 @@ export default function HomePage() {
         This is not an official emergency service. Do not use it for real emergencies. Submitting a
         report here does not dispatch help.
       </p>
-      <div className="grid">
+      <div className="card-grid">
         <article className="card">
           <h2>Citizen</h2>
           <p>Report and track incidents.</p>
