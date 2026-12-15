@@ -7,7 +7,7 @@ on:
       - 'scripts/terraform-validate.sh'
       - '.github/workflows/terraform-check.yml'
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - 'infrastructure/**'
       - 'scripts/terraform-validate.sh'

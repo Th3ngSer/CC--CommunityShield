@@ -79,11 +79,11 @@ database password and volume notes.
 ## 3. Work on an assigned task
 
 1. Pick a GitHub Issue or assignment ID and move it to **In Progress**. Start
-   from an updated `main` on a feature branch. For example, replace the sample
-   issue ID and description with your task:
+   from an updated `develop` on a feature branch. For example, replace the
+   sample issue ID and description with your task:
 
    ```bash
-   git switch main
+   git switch develop
    git pull --ff-only
    git switch -c feat/INC-12-report-form
    ```
@@ -113,14 +113,15 @@ database password and volume notes.
 
 5. Stage only your intended files and commit with a conventional prefix such
    as `feat:`, `fix:`, `docs:`, or `infra:`. Then run `git push -u origin HEAD`
-   and open a pull request using the repository PR
-   template. Include the task ID, scope, test results, UI screenshots or API
-   evidence when relevant, affected owners, and risks. Include a redacted
-   Terraform plan summary only if an authorized plan was actually run.
-6. Request at least one teammate review. Request lead review for shared API
-   contracts, security, and shared infrastructure. Resolve feedback and merge
-   after checks and reviews pass. Until real GitHub handles are added to
-   `CODEOWNERS`, assign reviewers manually.
+   and open a pull request targeting `develop` (the default branch) using the
+   repository PR template. Do not open feature PRs directly against `main`.
+   Include the task ID, scope, test results, UI screenshots or API evidence
+   when relevant, affected owners, and risks. Include a redacted Terraform plan
+   summary only if an authorized plan was actually run.
+6. Request at least one teammate review and request team lead (`@Th3ngSer`)
+   review. Only the team lead merges pull requests into `develop` and promotes
+   changes from `develop` to `main` (GitHub repository rulesets enforce this on
+   both branches). Resolve feedback and wait for checks and lead merge.
 
 ## 4. Cloud collaboration rules
 
