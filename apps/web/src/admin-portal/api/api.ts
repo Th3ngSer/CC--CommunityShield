@@ -1,0 +1,118 @@
+import type { IncidentSummary, PaginatedResponse } from '@communityshield/contracts';
+
+import { apiRequest } from '@/shared/lib/api/client';
+import { mockIncidents } from '../lib/mock-data';
+import type { AdminIncident, AdminUser } from '../types/types';
+
+// The incident and auth endpoints in docs/api.md are not implemented in the
+// API yet. Until they are, the admin portal runs on mock data. Set
+// NEXT_PUBLIC_ADMIN_USE_MOCK=false to call the real API through /api/v1.
+export const USE_MOCK = process.env.NEXT_PUBLIC_ADMIN_USE_MOCK !== 'false';
+
+// In-memory copy so verify/reject changes persist while navigating in mock mode.
+let mockStore: AdminIncident[] = mockIncidents.map((incident) => ({ ...incident }));
+
+// The API returns IncidentSummary, which has no title, province, priority,
+// reporter name or assigned team. Fill those from what is available until the
+// contract grows; assignedTeam stays unset, so the table shows "Unassigned".
+function toAdminIncident(summary: IncidentSummary): AdminIncident {
+  const location =
+    summary.locationText ??
+    (summary.latitude !== null && summary.longitude !== null
+      ? `${summary.latitude.toFixed(4)}, ${summary.longitude.toFixed(4)}`
+      : 'Unknown location');
+
+  return {
+    id: summary.id,
+    title:
+      summary.description.length > 60
+        ? `${summary.description.slice(0, 57)}...`
+        : summary.description,
+    type: summary.category === 'FLOOD' ? 'Flood' : summary.category,
+    description: summary.description,
+    location,
+    province: '',
+    priority: 'MEDIUM',
+    status: summary.status,
+    reporterName: 'Citizen',
+    reportedAt: summary.createdAt,
+  };
+}
+
+function updateMock(id: string, changes: Partial<AdminIncident>): AdminIncident {
+  const existing = mockStore.find((incident) => incident.id === id);
+  if (!existing) throw new Error(`Incident ${id} not found`);
+
+  const updated = { ...existing, ...changes };
+  mockStore = mockStore.map((incident) => (incident.id === id ? updated : incident));
+  return updated;
+}
+
+export async function fetchIncidents(): Promise<AdminIncident[]> {
+  if (USE_MOCK) return [...mockStore];
+
+  const response = await apiRequest<PaginatedResponse<IncidentSummary>>(
+    '/incidents?page=1&pageSize=100',
+  );
+  return response.items.map(toAdminIncident);
+}
+
+export async function fetchIncident(id: string): Promise<AdminIncident> {
+  if (USE_MOCK) {
+    const incident = mockStore.find((item) => item.id === id);
+    if (!incident) throw new Error(`Incident ${id} not found`);
+    return { ...incident };
+  }
+
+  const summary = await apiRequest<IncidentSummary>(`/incidents/${id}`);
+  return toAdminIncident(summary);
+}
+
+export async function verifyIncident(id: string): Promise<AdminIncident> {
+  if (USE_MOCK) return updateMock(id, { status: 'VERIFIED' });
+
+  const summary = await apiRequest<IncidentSummary>(`/incidents/${id}/verify`, {
+    method: 'POST',
+  });
+  return toAdminIncident(summary);
+}
+
+export async function rejectIncident(id: string, reason: string): Promise<AdminIncident> {
+  if (USE_MOCK) return updateMock(id, { status: 'REJECTED', rejectionReason: reason });
+
+  const summary = await apiRequest<IncidentSummary>(`/incidents/${id}/reject`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+  return { ...toAdminIncident(summary), rejectionReason: reason };
+}
+
+export async function login(email: string, password: string): Promise<AdminUser> {
+  if (USE_MOCK) {
+    return {
+      id: 'mock-admin',
+      email,
+      displayName: 'Administrator',
+      role: 'ADMIN',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  const user = await apiRequest<AdminUser>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (user.role !== 'ADMIN') {
+    await logout();
+    throw new Error('This account is not an administrator.');
+  }
+
+  return user;
+}
+
+export async function logout(): Promise<void> {
+  if (USE_MOCK) return;
+
+  await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' });
+}

@@ -90,10 +90,11 @@ communityshield/
 │   │   │   │   ├── citizen/       # Leangei
 │   │   │   │   ├── admin/         # Houysang
 │   │   │   │   └── responder/     # Tithyarita
-│   │   │   ├── components/ui/     # shared design components
-│   │   │   ├── features/         # feature-specific components/hooks
-│   │   │   ├── lib/api/          # single typed API client
-│   │   │   └── types/
+│   │   │   ├── admin-portal/      # api, components, hooks, lib, types, views
+│   │   │   ├── citizen-portal/    # same layout
+│   │   │   ├── responder-portal/  # same layout
+│   │   │   ├── auth/              # login and registration
+│   │   │   └── shared/            # components/ui, lib/api (single typed API client)
 │   │   └── tests/
 │   └── api/
 │       ├── Dockerfile
@@ -227,7 +228,7 @@ PR CI: install, lint, typecheck, unit tests, builds, relevant integration tests,
 
 ## 10. Git, testing and definition of done
 
-Protect main; use `feat/<issue>-description`, `fix/...`, `infra/...`, `docs/...`; conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`). PR includes issue, scope, tests, screenshots if UI, Terraform plan summary if applicable (redacted), risks and dependencies. At least one teammate reviews; lead reviews cross-cutting contracts, security and shared infra. Use GitHub Issues/Projects: To Do -> In Progress -> In Review -> Done. Do not overwrite another member's work; coordinate shared files.
+Protect both `develop` and `main` with lead-only merges; teammates branch from `develop` and open PRs to `develop`, and only the team lead merges from `develop` to `main`. Use `feat/<issue>-description`, `fix/...`, `infra/...`, `docs/...`; conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`). PR includes issue, scope, tests, screenshots if UI, Terraform plan summary if applicable (redacted), risks and dependencies. At least one teammate reviews; lead reviews cross-cutting contracts, security and shared infra. Use GitHub Issues/Projects: To Do -> In Progress -> In Review -> Done. Do not overwrite another member's work; coordinate shared files.
 
 Tests: unit test status transitions, guards and service rules; API integration test with disposable PostgreSQL; UI smoke test and manual mobile/accessibility check. QA verifies positive end-to-end flow plus unauthorized access, citizen isolation, responder isolation, invalid transitions, invalid coordinates, missing optional photo, rejected upload and notification failure. Verify RDS private access, S3 private access, SNS confirmed test subscription, CloudWatch logs and alarm evidence, and reproducible Terraform plan. Never use real personal emergency data in tests.
 

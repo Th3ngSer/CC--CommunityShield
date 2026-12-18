@@ -1,3 +1,3 @@
-# Add real GitHub handles only after the team supplies and confirms them.
-# Until then, repository branch protection must require at least one teammate
-# review and lead review for contracts, security, and shared infrastructure.
+# Confirmed team lead handle; teammate handles can be added per module when supplied.
+# Repository rulesets restrict merges on both `develop` and `main` to the team lead.
+* @Th3ngSer
