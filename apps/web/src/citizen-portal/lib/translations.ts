@@ -167,8 +167,8 @@ export const KH_MESSAGES = {
   'Create account': 'បង្កើតគណនី',
   'Already have an account?': 'មានគណនីរួចហើយ?',
   Name: 'ឈ្មោះ',
-  Password: 'ពាក្យសម្ងាត់',
-  'Show password': 'បង្ហាញពាក្យសម្ងាត់',
+  Password: 'ពាក្យសម្ងាត់', // NOSONAR: label text, not a password
+  'Show password': 'បង្ហាញពាក្យសម្ងាត់', // NOSONAR: label text, not a password
   'Demo mode: no account is created or checked. Do not enter a real password.':
     'របៀបសាកល្បង៖ គ្មានគណនីណាត្រូវបានបង្កើត ឬពិនិត្យទេ។ កុំបញ្ចូលពាក្យសម្ងាត់ពិតប្រាកដ។',
 } as const;
@@ -186,7 +186,7 @@ export const KH_ERRORS: Record<string, string> = {
   'This is not a citizen account.': 'នេះមិនមែនជាគណនីពលរដ្ឋទេ។',
   'Enter your name.': 'សូមបញ្ចូលឈ្មោះរបស់អ្នក។',
   'Enter a valid email address.': 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ។',
-  'Enter your password.': 'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។',
+  'Enter your password.': 'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។', // NOSONAR: label text, not a password
   'Use a password of at least 8 characters.': 'សូមប្រើពាក្យសម្ងាត់យ៉ាងតិច 8 តួអក្សរ។',
   'Describe the incident in at least 10 characters.': 'សូមពិពណ៌នាអំពីឧប្បត្តិហេតុយ៉ាងតិច 10 តួអក្សរ។',
   'Keep the description under 2000 characters.': 'ការពិពណ៌នាមិនត្រូវលើស 2000 តួអក្សរទេ។',
