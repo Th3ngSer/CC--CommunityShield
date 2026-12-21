@@ -1,11 +1,5 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { AuthForm } from '@/auth/components/auth-form';
 
 export default function RegisterPage() {
-  return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="Create a citizen account to report incidents and follow their status."
-    />
-  );
+  return <AuthForm mode="register" />;
 }

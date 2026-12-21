@@ -1,11 +1,5 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { ReportFormView } from '@/citizen-portal/views/report-form-view';
 
-export default function CitizenReportsPage() {
-  return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="Report an incident with a manual or GPS location and optional photo."
-    />
-  );
+export default function CitizenReportPage() {
+  return <ReportFormView />;
 }

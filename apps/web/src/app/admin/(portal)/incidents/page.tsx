@@ -1,4 +1,4 @@
-import { IncidentsView } from '@/features/admin/components/incidents-view';
+import { IncidentsView } from '@/admin-portal/views/incidents-view';
 
 interface IncidentsPageProps {
   searchParams: Promise<{ q?: string | string[] }>;

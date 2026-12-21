@@ -90,10 +90,11 @@ communityshield/
 │   │   │   │   ├── citizen/       # Leangei
 │   │   │   │   ├── admin/         # Houysang
 │   │   │   │   └── responder/     # Tithyarita
-│   │   │   ├── components/ui/     # shared design components
-│   │   │   ├── features/         # feature-specific components/hooks
-│   │   │   ├── lib/api/          # single typed API client
-│   │   │   └── types/
+│   │   │   ├── admin-portal/      # api, components, hooks, lib, types, views
+│   │   │   ├── citizen-portal/    # same layout
+│   │   │   ├── responder-portal/  # same layout
+│   │   │   ├── auth/              # login and registration
+│   │   │   └── shared/            # components/ui, lib/api (single typed API client)
 │   │   └── tests/
 │   └── api/
 │       ├── Dockerfile

@@ -1,4 +1,4 @@
-import { AdminShell } from '@/features/admin/components/admin-shell';
+import { AdminShell } from '@/admin-portal/components/admin-shell';
 
 interface AdminLayoutProps {
   children: React.ReactNode;

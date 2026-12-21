@@ -1,7 +1,7 @@
-interface CitizenLayoutProps {
-  children: React.ReactNode;
-}
+import type { ReactNode } from 'react';
 
-export default function CitizenLayout({ children }: CitizenLayoutProps) {
-  return <>{children}</>;
+import { CitizenShell } from '@/citizen-portal/components/citizen-shell';
+
+export default function CitizenLayout({ children }: { children: ReactNode }) {
+  return <CitizenShell>{children}</CitizenShell>;
 }

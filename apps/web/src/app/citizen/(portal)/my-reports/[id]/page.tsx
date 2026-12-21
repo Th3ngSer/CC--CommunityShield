@@ -1,11 +1,17 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { ReportDetailView } from '@/citizen-portal/views/report-detail-view';
 
-export default function MyReportDetailPage() {
+interface CitizenReportDetailPageProps {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ submitted?: string | string[] }>;
+}
+
+export default async function CitizenReportDetailPage({
+  params,
+  searchParams,
+}: CitizenReportDetailPageProps) {
+  const { id } = await params;
+  const { submitted } = await searchParams;
   return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="Follow the status and history of a single submitted report."
-    />
+    <ReportDetailView id={id} submitted={typeof submitted === 'string' ? submitted : undefined} />
   );
 }

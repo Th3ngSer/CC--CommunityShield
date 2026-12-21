@@ -42,6 +42,16 @@
   }
 }
 
+/* Khmer letters stack above and below the line, so they need more height. */
+.citizen-portal:lang(km),
+.citizen-portal [lang='km'] {
+  font-family: 'Noto Sans Khmer', 'Khmer OS Siemreap', 'Leelawadee UI', 'Khmer UI', sans-serif;
+  letter-spacing: 0;
+}
+.citizen-portal:lang(km) :is(h1, h2, p, span, dt, dd, a, button, label, legend) {
+  line-height: 1.7;
+}
+
 .site-header,
 .site-footer {
   display: flex;
@@ -149,4 +159,10 @@ nav a:focus-visible,
   .container {
     padding: 2.5rem 0;
   }
+}
+
+/* Added by the portal shells, so public pages keep the light look. */
+.dark-portal {
+  color-scheme: dark;
+  scrollbar-color: #1d314f #08101d;
 }

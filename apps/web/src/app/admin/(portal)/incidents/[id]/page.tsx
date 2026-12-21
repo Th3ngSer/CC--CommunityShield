@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { use, useState, type ReactNode } from 'react';
 import { ArrowLeft, CircleCheck, CircleX, MapPin, Users } from 'lucide-react';
 
-import { AdminPageActions } from '@/features/admin/components/admin-header';
-import { CambodiaNationalMap } from '@/features/admin/components/cambodia-national-map';
-import { PriorityBadge, StatusBadge, statusLabel } from '@/features/admin/components/status-badge';
-import { VerifyRejectPanel } from '@/features/admin/components/verify-reject-panel';
-import { useIncident } from '@/features/admin/hooks/use-incidents';
-import type { AdminIncident } from '@/features/admin/types/types';
+import { AdminPageActions } from '@/admin-portal/components/admin-header';
+import { CambodiaNationalMap } from '@/admin-portal/components/cambodia-national-map';
+import { PriorityBadge, StatusBadge, statusLabel } from '@/admin-portal/components/status-badge';
+import { VerifyRejectPanel } from '@/admin-portal/components/verify-reject-panel';
+import { useIncident } from '@/admin-portal/hooks/use-incidents';
+import type { AdminIncident } from '@/admin-portal/types/types';
 
 interface IncidentDetailPageProps {
   params: Promise<{ id: string }>;

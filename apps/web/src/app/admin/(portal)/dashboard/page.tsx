@@ -13,12 +13,12 @@ import {
   TrendingUp,
 } from 'lucide-react';
 
-import { USE_MOCK } from '@/features/admin/api/api';
-import { CambodiaNationalMap } from '@/features/admin/components/cambodia-national-map';
-import { formatReportedAt } from '@/features/admin/components/incident-table';
-import { PriorityBadge, StatusBadge } from '@/features/admin/components/status-badge';
-import { useIncidents } from '@/features/admin/hooks/use-incidents';
-import type { AdminIncident } from '@/features/admin/types/types';
+import { USE_MOCK } from '@/admin-portal/api/api';
+import { CambodiaNationalMap } from '@/admin-portal/components/cambodia-national-map';
+import { formatReportedAt } from '@/admin-portal/components/incident-table';
+import { PriorityBadge, StatusBadge } from '@/admin-portal/components/status-badge';
+import { useIncidents } from '@/admin-portal/hooks/use-incidents';
+import type { AdminIncident } from '@/admin-portal/types/types';
 
 type StatsRange = '7D' | '30D' | '90D';
 

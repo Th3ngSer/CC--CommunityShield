@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { HealthStatus } from '../../components/health-status';
+import { HealthStatus } from '@/shared/components/health-status';
 
 export default function HomePage() {
   return (
