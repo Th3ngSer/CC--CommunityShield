@@ -104,6 +104,7 @@ export default function AdminDashboardPage() {
       total: incidents.length,
       critical: incidents.filter((incident) => incident.priority === 'CRITICAL').length,
       pending: byStatus('SUBMITTED'),
+      awaitingAssignment: byStatus('VERIFIED'),
       active: byStatus('VERIFIED', 'ASSIGNED', 'IN_PROGRESS'),
       resolved: byStatus('RESOLVED'),
       rejected: byStatus('REJECTED'),
@@ -187,7 +188,7 @@ export default function AdminDashboardPage() {
     {
       title: 'Pending Reports',
       value: counts.pending,
-      note: `${counts.pending} awaiting triage`,
+      note: `${counts.awaitingAssignment} verified, awaiting assignment`,
       noteClass: 'text-amber-400',
       showTrendIcon: false,
       icon: Clock,

@@ -17,6 +17,13 @@ export interface AdminIncident {
   rejectionReason?: string;
   /** Responder team handling the incident; unset until it is assigned. */
   assignedTeam?: string;
+  assignedResponderId?: string;
+}
+
+/** Minimal responder view returned by GET /users/responders. */
+export interface Responder {
+  id: string;
+  displayName: string;
 }
 
 export interface IncidentFilters {
