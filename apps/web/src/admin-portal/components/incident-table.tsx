@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Eye, MoreHorizontal, ShieldCheck, X } from 'lucide-react';
+import { Eye, MoreHorizontal, ShieldCheck, UserCheck, X } from 'lucide-react';
 
+import { AssignResponderPanel } from './assign-responder-panel';
 import { PriorityBadge, StatusBadge } from './status-badge';
-import type { AdminIncident } from '../types/types';
+import type { AdminIncident, Responder } from '../types/types';
 
 interface IncidentTableProps {
   incidents: AdminIncident[];
   onVerify?: (id: string) => void;
   onReject?: (id: string, reason: string) => void;
+  onAssign?: (id: string, responder: Responder) => void;
   busyId?: string | null;
 }
 
@@ -43,9 +45,16 @@ interface OpenMenu {
   right: number;
 }
 
-export function IncidentTable({ incidents, onVerify, onReject, busyId }: IncidentTableProps) {
+export function IncidentTable({
+  incidents,
+  onVerify,
+  onReject,
+  onAssign,
+  busyId,
+}: IncidentTableProps) {
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [rejecting, setRejecting] = useState<AdminIncident | null>(null);
+  const [assigning, setAssigning] = useState<AdminIncident | null>(null);
   const [reason, setReason] = useState('');
 
   // A fixed menu would drift away from its row, so close it on scroll or resize.
@@ -84,6 +93,7 @@ export function IncidentTable({ incidents, onVerify, onReject, busyId }: Inciden
 
   const menuIncident = menu?.incident;
   const canDecide = menuIncident?.status === 'SUBMITTED' && busyId !== menuIncident.id;
+  const canAssign = menuIncident?.status === 'VERIFIED' && busyId !== menuIncident.id;
 
   return (
     <>
@@ -219,7 +229,32 @@ export function IncidentTable({ incidents, onVerify, onReject, busyId }: Inciden
                 Reject
               </button>
             )}
-            {menuIncident.status !== 'SUBMITTED' && (onVerify || onReject) && (
+            {onAssign && (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canAssign}
+                onClick={() => {
+                  setAssigning(menuIncident);
+                  setMenu(null);
+                }}
+                className={`${menuItemClass} text-[#60A5FA] enabled:hover:bg-[#1C2A42]`}
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                Assign team
+              </button>
+            )}
+            {menuIncident.status !== 'SUBMITTED' && menuIncident.status !== 'VERIFIED' && (
+              <p className="px-2.5 pb-1 pt-0.5 text-[10px] text-slate-500">
+                No decision or assignment is pending for this report.
+              </p>
+            )}
+            {menuIncident.status === 'SUBMITTED' && onAssign && (
+              <p className="px-2.5 pb-1 pt-0.5 text-[10px] text-slate-500">
+                Verify the report before assigning a team.
+              </p>
+            )}
+            {menuIncident.status === 'VERIFIED' && (onVerify || onReject) && (
               <p className="px-2.5 pb-1 pt-0.5 text-[10px] text-slate-500">
                 Only pending reports can be verified or rejected.
               </p>
@@ -276,6 +311,32 @@ export function IncidentTable({ incidents, onVerify, onReject, busyId }: Inciden
                 Confirm Rejection
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {assigning && onAssign && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assign-title"
+            className="w-full max-w-md space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] p-5"
+          >
+            <div>
+              <h3 id="assign-title" className="text-[14px] font-bold text-white">
+                Assign {assigning.id}
+              </h3>
+              <p className="mt-0.5 text-[12px] text-slate-400">{assigning.title}</p>
+            </div>
+            <AssignResponderPanel
+              bare
+              onCancel={() => setAssigning(null)}
+              onAssign={(responder) => {
+                onAssign(assigning.id, responder);
+                setAssigning(null);
+              }}
+            />
           </div>
         </div>
       )}

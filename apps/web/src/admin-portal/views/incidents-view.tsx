@@ -10,7 +10,7 @@ import { statusLabel } from '../components/status-badge';
 import { USE_MOCK } from '../api/api';
 import { toDateKey, useIncidentFilters } from '../hooks/use-incident-filters';
 import { useIncidents } from '../hooks/use-incidents';
-import type { AdminIncident, IncidentFilters } from '../types/types';
+import type { AdminIncident, IncidentFilters, Responder } from '../types/types';
 
 const actionButtonClass =
   'flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#24324A] bg-[#18243A] px-3.5 py-2 text-[12px] font-medium text-slate-200 hover:bg-[#1F2D47] hover:text-white';
@@ -50,7 +50,7 @@ function pageWindow(current: number, total: number) {
 }
 
 export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }) {
-  const { incidents, loading, error, refresh, verify, reject } = useIncidents();
+  const { incidents, loading, error, refresh, verify, reject, assign } = useIncidents();
   const { filters, setFilters, filteredIncidents } = useIncidentFilters(incidents, initialSearch);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -106,6 +106,17 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
     }
   }
 
+  async function handleAssign(id: string, responder: Responder) {
+    setBusyId(id);
+    try {
+      await assign(id, responder);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to assign incident.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const pagerButtonClass =
     'flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-md border px-2 text-[11px] font-medium disabled:cursor-not-allowed disabled:opacity-40';
 
@@ -151,6 +162,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
             incidents={pageRows}
             onVerify={(id) => void handleVerify(id)}
             onReject={(id, reason) => void handleReject(id, reason)}
+            onAssign={(id, responder) => void handleAssign(id, responder)}
             busyId={busyId}
           />
         )}

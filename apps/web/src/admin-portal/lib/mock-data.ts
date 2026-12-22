@@ -1,4 +1,11 @@
-import type { AdminIncident } from '../types/types';
+import type { AdminIncident, Responder } from '../types/types';
+
+export const mockResponders: Responder[] = [
+  { id: 'RSP-ALPHA', displayName: 'Rescue Team Alpha' },
+  { id: 'RSP-BRAVO', displayName: 'Rescue Team Bravo' },
+  { id: 'RSP-CHARLIE', displayName: 'Medical Team Charlie' },
+  { id: 'RSP-DELTA', displayName: 'Logistics Team Delta' },
+];
 
 export const mockIncidents: AdminIncident[] = [
   {
@@ -62,5 +69,6 @@ export const mockIncidents: AdminIncident[] = [
     reporterName: 'Citizen 005',
     reportedAt: '2026-12-09T16:45:00',
     assignedTeam: 'Rescue Team Bravo',
+    assignedResponderId: 'RSP-BRAVO',
   },
 ];

@@ -1,8 +1,8 @@
 import type { IncidentSummary, PaginatedResponse } from '@communityshield/contracts';
 
 import { apiRequest } from '@/shared/lib/api/client';
-import { mockIncidents } from '../lib/mock-data';
-import type { AdminIncident, AdminUser } from '../types/types';
+import { mockIncidents, mockResponders } from '../lib/mock-data';
+import type { AdminIncident, AdminUser, Responder } from '../types/types';
 
 // The incident and auth endpoints in docs/api.md are not implemented in the
 // API yet. Until they are, the admin portal runs on mock data. Set
@@ -85,6 +85,45 @@ export async function rejectIncident(id: string, reason: string): Promise<AdminI
     body: JSON.stringify({ reason }),
   });
   return { ...toAdminIncident(summary), rejectionReason: reason };
+}
+
+export async function fetchResponders(): Promise<Responder[]> {
+  if (USE_MOCK) return [...mockResponders];
+
+  return apiRequest<Responder[]>('/users/responders');
+}
+
+// Mirrors the API rules in docs/api.md: only VERIFIED incidents can be
+// assigned (409 otherwise, including a second assignment) and the responder
+// must exist.
+export async function assignIncident(id: string, responder: Responder): Promise<AdminIncident> {
+  if (USE_MOCK) {
+    const existing = mockStore.find((incident) => incident.id === id);
+    if (!existing) throw new Error(`Incident ${id} not found`);
+    if (existing.status !== 'VERIFIED') {
+      throw new Error('Only verified incidents can be assigned.');
+    }
+    if (!mockResponders.some((item) => item.id === responder.id)) {
+      throw new Error('Responder not found.');
+    }
+
+    return updateMock(id, {
+      status: 'ASSIGNED',
+      assignedTeam: responder.displayName,
+      assignedResponderId: responder.id,
+    });
+  }
+
+  const summary = await apiRequest<IncidentSummary>(`/incidents/${id}/assign`, {
+    method: 'POST',
+    body: JSON.stringify({ responderId: responder.id }),
+  });
+  // IncidentSummary has no assignee yet, so keep the name the admin picked.
+  return {
+    ...toAdminIncident(summary),
+    assignedTeam: responder.displayName,
+    assignedResponderId: responder.id,
+  };
 }
 
 export async function login(email: string, password: string): Promise<AdminUser> {
