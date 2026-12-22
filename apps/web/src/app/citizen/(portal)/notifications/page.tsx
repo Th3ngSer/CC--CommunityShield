@@ -1,11 +1,5 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { NotificationsView } from '@/citizen-portal/views/notifications-view';
 
 export default function CitizenNotificationsPage() {
-  return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="Read status updates about your reports."
-    />
-  );
+  return <NotificationsView />;
 }

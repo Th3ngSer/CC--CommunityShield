@@ -1,11 +1,15 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+'use client';
 
-export default function TeamsPage() {
+import { useResponderPortal } from '@/responder-portal/components/responder-portal-provider';
+import { TeamProfileView } from '@/responder-portal/views/team-profile-view';
+
+export default function ResponderTeamsPage() {
+  const portal = useResponderPortal();
   return (
-    <PortalPlaceholder
-      owner="NETH Tithyarita"
-      role="Responder"
-      scope="View your team members and team information."
+    <TeamProfileView
+      team={portal.snapshot.team}
+      onUpdateAvailability={portal.updateAvailability}
+      saving={portal.saving}
     />
   );
 }

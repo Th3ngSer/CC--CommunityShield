@@ -1,5 +1,7 @@
 # Week 1 foundation verification
 
+For the later LYT-02 networking module check, see [LYT-02 networking validation](lyt-02-networking-validation.md). The results below remain the historical foundation check recorded on 2026-12-12.
+
 For a fresh teammate checkout, start with the [contributor guide](../contributing.md).
 The results below were observed on one local checkout.
 

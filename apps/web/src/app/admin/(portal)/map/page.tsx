@@ -1,6 +1,6 @@
 import { Map as MapIcon } from 'lucide-react';
 
-import { ComingSoon } from '@/features/admin/components/coming-soon';
+import { ComingSoon } from '@/admin-portal/components/coming-soon';
 
 export default function MapMonitoringPage() {
   return (

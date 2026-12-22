@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { SiteFooter, SiteHeader } from '../components/site-chrome';
+import { SiteFooter, SiteHeader } from '@/shared/components/site-chrome';
 import './globals.css';
 
 export const metadata: Metadata = {

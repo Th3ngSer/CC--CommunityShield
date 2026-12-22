@@ -1,11 +1,5 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { ProfileView } from '@/citizen-portal/views/profile-view';
 
 export default function CitizenProfilePage() {
-  return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="View and update your citizen profile."
-    />
-  );
+  return <ProfileView />;
 }

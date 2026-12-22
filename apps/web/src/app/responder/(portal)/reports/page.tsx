@@ -1,11 +1,18 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+'use client';
 
-export default function ResolutionReportsPage() {
+import { useResponderPortal } from '@/responder-portal/components/responder-portal-provider';
+import { ResolutionReportsView } from '@/responder-portal/views/resolution-reports-view';
+
+export default function ResponderReportsPage() {
+  const portal = useResponderPortal();
   return (
-    <PortalPlaceholder
-      owner="NETH Tithyarita"
-      role="Responder"
-      scope="Record a resolution note when an incident is resolved."
+    <ResolutionReportsView
+      key={portal.selectedIncident?.id}
+      incidents={portal.snapshot.incidents}
+      reports={portal.snapshot.reports}
+      selectedIncidentId={portal.selectedIncident?.id ?? ''}
+      onCreateReport={portal.createReport}
+      saving={portal.saving}
     />
   );
 }

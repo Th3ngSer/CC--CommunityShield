@@ -1,11 +1,5 @@
-import { PortalPlaceholder } from '@/components/portal-placeholder';
+import { MyReportsView } from '@/citizen-portal/views/my-reports-view';
 
-export default function MyReportsPage() {
-  return (
-    <PortalPlaceholder
-      owner="MENG Leangei"
-      role="Citizen"
-      scope="List the incident reports you have submitted and their current status."
-    />
-  );
+export default function CitizenMyReportsPage() {
+  return <MyReportsView />;
 }
