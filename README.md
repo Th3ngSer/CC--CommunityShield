@@ -6,6 +6,13 @@ CommunityShield is a four-week academic prototype for coordinating synthetic
 flood-incident reports in Cambodia. It is **not an official emergency dispatch
 service**, and submitting a report does not dispatch real help.
 
+The [Team 6 proposal](docs/proposal/proposal.md) contains the course architecture
+and its read-only Archboard link. The diagram proposes a second application
+host for the course milestone; the team must review that change before
+infrastructure implementation.
+
+![Architecture diagram](docs/architecture/architecture.svg)
+
 The repository is an npm-workspace modular monolith:
 
 - `apps/web`: Next.js App Router frontend for citizen, admin, and responder portals
