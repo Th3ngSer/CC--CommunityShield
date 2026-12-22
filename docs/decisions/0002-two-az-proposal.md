@@ -26,9 +26,10 @@ photo bucket and S3-triggered Lambda outside VPC subnets.
 
 A failed application host or its AZ can leave the other host serving traffic.
 The database is still a single-AZ failure point, so this is not full high
-availability. A second host, EBS volume and public IPv4 address increase cost;
-the team must review the one-month calculator estimate against the 50 USD lab
-credit. Deployment must keep both hosts on the same image versions and health
+availability. A second host, EBS volume and public IPv4 address increase cost.
+The [proposal estimate](../proposal/proposal.md) is already $64.88 per month
+before public IPv4 and other omitted charges, above the 50 USD lab credit.
+Deployment must keep both hosts on the same image versions and health
 checks. This proposal does not authorize Terraform changes or deployment.
 
 PANG Lythong and the team must approve the design and record the decision
