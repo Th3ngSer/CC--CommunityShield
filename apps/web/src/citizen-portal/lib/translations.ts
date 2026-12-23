@@ -157,20 +157,6 @@ export const KH_MESSAGES = {
   'Show status changes in Notifications': 'បង្ហាញការផ្លាស់ប្តូរស្ថានភាពក្នុងការជូនដំណឹង',
   'Sign out': 'ចាកចេញ',
   'Signing out...': 'កំពុងចាកចេញ...',
-
-  // Sign in and register
-  'Citizen sign in': 'ចូលគណនីពលរដ្ឋ',
-  'Sign in': 'ចូលគណនី',
-  'New here?': 'ទើបប្រើលើកដំបូង?',
-  'Create an account': 'បង្កើតគណនី',
-  'Create a citizen account': 'បង្កើតគណនីពលរដ្ឋ',
-  'Create account': 'បង្កើតគណនី',
-  'Already have an account?': 'មានគណនីរួចហើយ?',
-  Name: 'ឈ្មោះ',
-  Password: 'ពាក្យសម្ងាត់', // NOSONAR: label text, not a password
-  'Show password': 'បង្ហាញពាក្យសម្ងាត់', // NOSONAR: label text, not a password
-  'Demo mode: no account is created or checked. Do not enter a real password.':
-    'របៀបសាកល្បង៖ គ្មានគណនីណាត្រូវបានបង្កើត ឬពិនិត្យទេ។ កុំបញ្ចូលពាក្យសម្ងាត់ពិតប្រាកដ។',
 } as const;
 
 /** Error messages. Any other error, such as a server one, uses `UNKNOWN_ERROR`. */
@@ -183,11 +169,6 @@ export const KH_ERRORS: Record<string, string> = {
     'មិនអាចបញ្ជូនរូបថតបានទេ។ របាយការណ៍របស់អ្នកនៅតែរក្សាទុក។ សូមព្យាយាមម្តងទៀត។',
   'Your profile is not available.': 'មិនអាចបង្ហាញប្រវត្តិរូបរបស់អ្នកបានទេ។',
   'Sign out failed. Try again.': 'ការចាកចេញបរាជ័យ។ សូមព្យាយាមម្តងទៀត។',
-  'This is not a citizen account.': 'នេះមិនមែនជាគណនីពលរដ្ឋទេ។',
-  'Enter your name.': 'សូមបញ្ចូលឈ្មោះរបស់អ្នក។',
-  'Enter a valid email address.': 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ។',
-  'Enter your password.': 'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។', // NOSONAR: label text, not a password
-  'Use a password of at least 8 characters.': 'សូមប្រើពាក្យសម្ងាត់យ៉ាងតិច 8 តួអក្សរ។',
   'Describe the incident in at least 10 characters.': 'សូមពិពណ៌នាអំពីឧប្បត្តិហេតុយ៉ាងតិច 10 តួអក្សរ។',
   'Keep the description under 2000 characters.': 'ការពិពណ៌នាមិនត្រូវលើស 2000 តួអក្សរទេ។',
   'Keep the street or landmark under 255 characters.': 'ផ្លូវ ឬទីតាំងសម្គាល់មិនត្រូវលើស 255 តួអក្សរទេ។',

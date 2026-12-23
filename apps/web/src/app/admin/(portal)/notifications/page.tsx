@@ -1,13 +1,5 @@
-import { Bell } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { NotificationsView } from '@/admin-portal/views/notifications-view';
 
 export default function NotificationsPage() {
-  return (
-    <ComingSoon
-      icon={Bell}
-      title="Notifications"
-      description="Alerts for new reports and status changes. Until then, pending reports are listed in Incident Management."
-    />
-  );
+  return <NotificationsView />;
 }

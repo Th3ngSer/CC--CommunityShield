@@ -31,26 +31,24 @@ export function AssignResponderPanel({
 
   return (
     <div
-      className={
-        bare ? 'space-y-3' : 'space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] p-5'
-      }
+      className={bare ? 'space-y-3' : 'space-y-3 rounded-xl border border-slate-200 bg-white p-5'}
     >
       {!bare && (
         <div>
-          <h3 className="text-[14px] font-bold text-white">Assign Responder</h3>
-          <p className="mt-0.5 text-[12px] text-slate-400">
+          <h3 className="text-[14px] font-bold text-slate-900">Assign Responder</h3>
+          <p className="mt-0.5 text-[12px] text-slate-500">
             This report is verified. Choose a responder team to handle it.
           </p>
         </div>
       )}
 
       {error ? (
-        <p className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[12px] text-red-400">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
           {error}
         </p>
       ) : (
         <div className="space-y-1">
-          <label htmlFor="assign-responder" className="text-[11px] text-slate-400">
+          <label htmlFor="assign-responder" className="text-[11px] text-slate-500">
             Responder team
           </label>
           <div className="relative">
@@ -59,7 +57,7 @@ export function AssignResponderPanel({
               value={responderId}
               onChange={(event) => setResponderId(event.target.value)}
               disabled={disabled || loading}
-              className="w-full cursor-pointer appearance-none rounded-lg border border-[#24324A] bg-[#111C2E] py-2 pl-3 pr-8 text-[12px] text-slate-200 focus:border-[#2589F5] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-8 text-[12px] text-slate-800 focus:border-[#2589F5] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">{loading ? 'Loading responders...' : 'Select a team'}</option>
               {responders.map((responder) => (
@@ -68,7 +66,7 @@ export function AssignResponderPanel({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           </div>
           {!loading && responders.length === 0 && (
             <p className="text-[11px] text-slate-500">No responders are available.</p>
@@ -82,7 +80,7 @@ export function AssignResponderPanel({
             type="button"
             onClick={onCancel}
             disabled={disabled}
-            className="cursor-pointer rounded-lg border border-[#24324A] bg-[#111C2E] px-3 py-1.5 text-[12px] text-slate-300 hover:text-white"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] text-slate-700 hover:text-slate-900"
           >
             Cancel
           </button>

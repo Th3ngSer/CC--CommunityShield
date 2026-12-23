@@ -34,11 +34,11 @@ function FilterSelect({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={label}
-        className="w-full cursor-pointer appearance-none rounded-lg border border-[#24324A] bg-[#111C2E] py-2 pl-3 pr-8 text-[12px] text-slate-200 focus:border-[#2589F5] focus:outline-none"
+        className="w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-8 text-[12px] text-slate-800 focus:border-[#2589F5] focus:outline-none"
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
     </div>
   );
 }
@@ -53,7 +53,7 @@ function formatDateKey(key: string) {
 }
 
 const dateInputClass =
-  'w-full rounded-lg border border-[#24324A] bg-[#18243A] px-2.5 py-1.5 font-mono text-[12px] text-slate-200 [color-scheme:dark] focus:border-[#2589F5] focus:outline-none';
+  'w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[12px] text-slate-800 [color-scheme:dark] focus:border-[#2589F5] focus:outline-none';
 
 export function IncidentFiltersBar({
   filters,
@@ -80,17 +80,17 @@ export function IncidentFiltersBar({
           : 'All dates';
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] p-4">
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
         <div className="relative sm:col-span-2 lg:col-span-1">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <input
             type="search"
             value={filters.search}
             onChange={(event) => updateFilter('search', event.target.value)}
             placeholder="Search by incident ID, title, or location..."
             aria-label="Search incidents"
-            className="w-full rounded-lg border border-[#24324A] bg-[#111C2E] py-2 pl-8 pr-3 text-[12px] text-white placeholder:text-slate-500 focus:border-[#2589F5] focus:outline-none"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-[12px] text-slate-900 placeholder:text-slate-400 focus:border-[#2589F5] focus:outline-none"
           />
         </div>
 
@@ -148,22 +148,22 @@ export function IncidentFiltersBar({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500">
           <div className="relative flex items-center gap-1">
             <button
               type="button"
               onClick={() => setDatePickerOpen((open) => !open)}
               aria-haspopup="dialog"
               aria-expanded={datePickerOpen}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border bg-[#111C2E] px-2.5 py-1 text-[11px] text-slate-200 hover:border-[#2589F5] ${
-                dateFiltered ? 'border-[#2589F5] font-mono' : 'border-[#24324A]'
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border bg-white px-2.5 py-1 text-[11px] text-slate-800 hover:border-[#2589F5] ${
+                dateFiltered ? 'border-[#2589F5] font-mono' : 'border-slate-200'
               }`}
             >
               <CalendarDays
-                className={`h-3.5 w-3.5 ${dateFiltered ? 'text-[#60A5FA]' : 'text-slate-400'}`}
+                className={`h-3.5 w-3.5 ${dateFiltered ? 'text-blue-600' : 'text-slate-500'}`}
               />
               {dateLabel}
-              <ChevronDown className="h-3 w-3 text-slate-400" />
+              <ChevronDown className="h-3 w-3 text-slate-500" />
             </button>
             {dateFiltered && (
               <button
@@ -171,7 +171,7 @@ export function IncidentFiltersBar({
                 onClick={() => onChange({ ...filters, dateFrom: '', dateTo: '' })}
                 aria-label="Clear date filter"
                 title="Clear dates"
-                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-[#111C2E] hover:text-white"
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -189,10 +189,10 @@ export function IncidentFiltersBar({
                 <div
                   role="dialog"
                   aria-label="Filter by reported date"
-                  className="absolute left-0 top-full z-50 mt-1.5 w-64 space-y-3 rounded-lg border border-[#24324A] bg-[#111C2E] p-3 shadow-xl shadow-black/40"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10"
                 >
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-slate-400">From</span>
+                    <span className="text-[11px] text-slate-500">From</span>
                     <input
                       type="date"
                       value={filters.dateFrom}
@@ -203,7 +203,7 @@ export function IncidentFiltersBar({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-[11px] text-slate-400">To</span>
+                    <span className="text-[11px] text-slate-500">To</span>
                     <input
                       type="date"
                       value={filters.dateTo}
@@ -218,7 +218,7 @@ export function IncidentFiltersBar({
                       type="button"
                       onClick={() => onChange({ ...filters, dateFrom: '', dateTo: '' })}
                       disabled={!dateFiltered}
-                      className="cursor-pointer text-[11px] font-medium text-slate-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                      className="cursor-pointer text-[11px] font-medium text-slate-500 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Clear dates
                     </button>
@@ -240,7 +240,7 @@ export function IncidentFiltersBar({
         <button
           type="button"
           onClick={() => onChange(emptyFilters)}
-          className="flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#60A5FA] hover:text-white"
+          className="flex cursor-pointer items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-slate-900"
         >
           <RotateCcw className="h-3 w-3" />
           Reset Filters

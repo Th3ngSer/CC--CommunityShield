@@ -1,3 +1,4 @@
+import { RequireRole } from '@/auth/components/require-role';
 import { AdminShell } from '@/admin-portal/components/admin-shell';
 
 interface AdminLayoutProps {
@@ -5,5 +6,9 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-  return <AdminShell adminName="Administrator">{children}</AdminShell>;
+  return (
+    <RequireRole role="ADMIN" tone="light">
+      <AdminShell>{children}</AdminShell>
+    </RequireRole>
+  );
 }

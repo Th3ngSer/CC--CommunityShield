@@ -1,5 +1,6 @@
 'use client';
 
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -8,34 +9,44 @@ import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { FloodScene } from '@/citizen-portal/components/flood-scene';
 import { FIELD_CLASS, LABEL_CLASS } from '@/citizen-portal/components/form-styles';
-import { LanguageToggle } from '@/citizen-portal/components/language-toggle';
-import { useTranslation } from '@/citizen-portal/hooks/use-translation';
-import { UNKNOWN_ERROR } from '@/citizen-portal/lib/translations';
-import { loginCitizen, register, USE_MOCK } from '../api/auth-api';
+import { login, register, USE_MOCK } from '../api/auth-api';
+import { DEMO_ACCOUNTS } from '../api/mock-auth';
+import { landingPath } from '../lib/roles';
+import { NAME_MAX, PASSWORD_MIN, validateLogin, validateRegistration } from '../lib/validation';
 
-// Provisional: the auth owner still has to decide the password policy.
-const PASSWORD_MIN = 8;
+const UNKNOWN_ERROR = 'Something went wrong. Try again.';
 
 const COPY = {
   login: {
-    title: 'Citizen sign in',
-    submit: 'Sign in',
-    switchText: 'New here?',
-    switchLabel: 'Create an account',
+    title: 'Log in to CommunityShield',
+    subtitle: 'Enter your email and password. You will be taken to your portal.',
+    submit: 'Log in',
+    switchText: "Don't have an account?",
+    switchLabel: 'Register',
     switchHref: '/register',
   },
   register: {
-    title: 'Create a citizen account',
-    submit: 'Create account',
+    title: 'Create your account',
+    subtitle: 'Register to report incidents in your community and follow their status.',
+    submit: 'Register',
     switchText: 'Already have an account?',
-    switchLabel: 'Sign in',
-    switchHref: '/citizen/login',
+    switchLabel: 'Log in',
+    switchHref: '/login',
   },
 } as const;
 
-export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+const demoEmail = (role: string) => DEMO_ACCOUNTS.find((account) => account.role === role)?.email;
+
+interface AuthFormProps {
+  mode: 'login' | 'register';
+  /** Page to return to after sign-in, if it belongs to the user's portal. */
+  next?: string;
+  /** Shows the "account created" message after registration. */
+  registered?: boolean;
+}
+
+export function AuthForm({ mode, next, registered = false }: AuthFormProps) {
   const router = useRouter();
-  const { language, t, error: translateError } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,56 +56,99 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement;
     const field = (name: string) => String(form.get(name) ?? '');
-    const email = field('email').trim();
-    const password = field('password');
-    const displayName = field('displayName').trim();
+    const values = {
+      displayName: field('displayName'),
+      email: field('email'),
+      password: field('password'),
+      confirmPassword: field('confirmPassword'),
+      acceptedTerms: form.get('acceptedTerms') === 'on',
+    };
 
-    // Checked here, because the browser's own messages ignore the chosen language.
-    let problem: string | null = null;
-    if (registering && !displayName) problem = 'Enter your name.';
-    else if (!emailInput.validity.valid) problem = 'Enter a valid email address.';
-    else if (!password) problem = 'Enter your password.';
-    else if (registering && password.length < PASSWORD_MIN) {
-      problem = `Use a password of at least ${PASSWORD_MIN} characters.`;
-    }
+    // Checked here so every problem is shown the same way in the form.
+    const problem = registering ? validateRegistration(values) : validateLogin(values);
     if (problem) {
       setError(problem);
       return;
     }
+
     setSubmitting(true);
     setError(null);
     try {
-      if (registering) await register({ displayName, email, password });
-      else await loginCitizen(email, password);
-      // Registration does not sign the citizen in unless the API says so.
-      router.push(registering && !USE_MOCK ? '/citizen/login' : '/citizen/home');
+      if (registering) {
+        // The form never sends a role; registration always creates a citizen.
+        await register(values);
+        router.push('/login?registered=1');
+      } else {
+        const user = await login(values.email, values.password);
+        router.replace(landingPath(user.role, next));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : UNKNOWN_ERROR);
       setSubmitting(false);
     }
   };
 
+  const toggleLabel = showPassword ? 'Hide password' : 'Show password';
+
+  const passwordField = (name: 'password' | 'confirmPassword', label: string) => (
+    <div>
+      <label htmlFor={name} className={LABEL_CLASS}>
+        {label}
+      </label>
+      <div className="relative">
+        <Input
+          id={name}
+          name={name}
+          type={showPassword ? 'text' : 'password'}
+          required
+          minLength={registering ? PASSWORD_MIN : undefined}
+          autoComplete={registering ? 'new-password' : 'current-password'}
+          className={`${FIELD_CLASS} pr-11`}
+        />
+        {name === 'password' && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            aria-label={toggleLabel}
+            aria-pressed={showPassword}
+            title={toggleLabel}
+            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div
-      lang={language === 'KH' ? 'km' : 'en'}
-      className="citizen-portal flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-sky-100 via-blue-50 to-cyan-100 px-4 py-10 text-slate-900"
-    >
+    <div className="citizen-portal flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-sky-100 via-blue-50 to-cyan-100 px-4 py-10 text-slate-900">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-5">
           <Link href="/" className="font-bold text-blue-700 hover:underline">
             CommunityShield
           </Link>
-          <LanguageToggle />
         </div>
         <FloodScene className="mb-4 w-full rounded-2xl bg-sky-100" />
         <h1 className="m-0 max-w-none text-2xl font-bold leading-snug text-slate-900">
-          {t(copy.title)}
+          {copy.title}
         </h1>
+        <p className="mt-1.5 text-sm text-slate-600">{copy.subtitle}</p>
+
+        {registered && !registering && (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          >
+            Account created. Log in to continue.
+          </p>
+        )}
         {USE_MOCK && (
           <p className="mt-3 rounded-lg border border-amber-200 bg-amber-100 px-3 py-2 text-sm text-amber-800">
-            {t('Demo mode: no account is created or checked. Do not enter a real password.')}
+            {registering
+              ? 'Demo mode: the account is kept only in this browser tab. Do not enter a real password.'
+              : `Demo mode: log in as ${demoEmail('ADMIN')}, ${demoEmail('RESPONDER')} or ${demoEmail('CITIZEN')} with any password. Nothing is sent to a server.`}
           </p>
         )}
 
@@ -102,13 +156,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {registering && (
             <div>
               <label htmlFor="displayName" className={LABEL_CLASS}>
-                {t('Name')}
+                Full name
               </label>
               <Input
                 id="displayName"
                 name="displayName"
                 required
-                maxLength={100}
+                maxLength={NAME_MAX}
                 autoComplete="name"
                 className={FIELD_CLASS}
               />
@@ -116,7 +170,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           )}
           <div>
             <label htmlFor="email" className={LABEL_CLASS}>
-              {t('Email')}
+              Email
             </label>
             <Input
               id="email"
@@ -127,50 +181,47 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               className={FIELD_CLASS}
             />
           </div>
-          <div>
-            <label htmlFor="password" className={LABEL_CLASS}>
-              {t('Password')}
-            </label>
-            <Input
-              id="password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              required
-              minLength={registering ? PASSWORD_MIN : undefined}
-              autoComplete={registering ? 'new-password' : 'current-password'}
-              className={FIELD_CLASS}
-            />
-            <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+          {passwordField('password', 'Password')}
+          {registering && passwordField('confirmPassword', 'Confirm password')}
+
+          {registering && (
+            <label className="flex items-start gap-2.5 text-sm text-slate-700">
               <input
                 type="checkbox"
-                checked={showPassword}
-                onChange={(event) => setShowPassword(event.target.checked)}
+                name="acceptedTerms"
+                required
+                className="mt-1 h-4 w-4 shrink-0"
               />
-              {t('Show password')}
+              <span>
+                I agree to the terms: CommunityShield is an academic prototype, not an official
+                emergency service, and I will only send honest reports.
+              </span>
             </label>
-          </div>
+          )}
 
           {error && (
-            <p role="alert" className="text-sm text-red-700">
-              {translateError(error)}
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            >
+              {error}
             </p>
           )}
           <Button type="submit" loading={submitting} className="w-full">
-            {t(copy.submit)}
+            {copy.submit}
           </Button>
         </form>
 
         <p className="mt-5 text-center text-sm text-slate-600">
-          {t(copy.switchText)}{' '}
+          {copy.switchText}{' '}
           <Link href={copy.switchHref} className="font-semibold text-blue-700 hover:underline">
-            {t(copy.switchLabel)}
+            {copy.switchLabel}
           </Link>
         </p>
       </div>
       <p className="mt-5 max-w-md text-center text-xs text-slate-600">
-        {t(
-          'Academic prototype. Not an official emergency service: sending a report does not call real help.',
-        )}
+        Academic prototype. Not an official emergency service: sending a report does not call real
+        help.
       </p>
     </div>
   );
