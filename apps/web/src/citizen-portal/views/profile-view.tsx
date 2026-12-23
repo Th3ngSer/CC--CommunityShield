@@ -53,7 +53,7 @@ export function ProfileView() {
     setSignOutError(null);
     try {
       await logout();
-      router.push('/citizen/login');
+      router.push('/login');
     } catch (err) {
       setSignOutError(err instanceof Error ? err.message : 'Sign out failed. Try again.');
       setSigningOut(false);

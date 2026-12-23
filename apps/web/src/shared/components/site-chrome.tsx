@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 // so the public site header and footer are hidden there.
 function useHasPortalShell() {
   const pathname = usePathname();
-  return ['/admin', '/citizen', '/responder', '/register'].some((portal) =>
+  return ['/admin', '/citizen', '/responder', '/register', '/login'].some((portal) =>
     pathname.startsWith(portal),
   );
 }

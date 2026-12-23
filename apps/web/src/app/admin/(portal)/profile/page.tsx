@@ -1,13 +1,5 @@
-import { User } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { ProfileView } from '@/admin-portal/views/profile-view';
 
 export default function ProfilePage() {
-  return (
-    <ComingSoon
-      icon={User}
-      title="Profile"
-      description="Administrator account details and password management."
-    />
-  );
+  return <ProfileView />;
 }

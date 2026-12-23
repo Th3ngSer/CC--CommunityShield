@@ -1,13 +1,5 @@
-import { Settings } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { SettingsView } from '@/admin-portal/views/settings-view';
 
 export default function SettingsPage() {
-  return (
-    <ComingSoon
-      icon={Settings}
-      title="Settings"
-      description="Admin account, notification preferences and system configuration."
-    />
-  );
+  return <SettingsView />;
 }

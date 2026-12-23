@@ -1,25 +1,60 @@
 'use client';
 
-import { Minus, Plus, RotateCcw } from 'lucide-react';
-import { useId, useState } from 'react';
+import 'leaflet/dist/leaflet.css';
 
-import { incidentMapPosition } from '../lib/map-positions';
+import type { LayerGroup, Map as LeafletMap } from 'leaflet';
+import { RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { CAMBODIA_CENTER, incidentMapPosition } from '../lib/map-positions';
 import type { AdminIncident, IncidentPriority } from '../types/types';
+
+// Same tiles as the citizen map (citizen-portal/components/flood-map.tsx).
+const TILE_URL =
+  process.env.NEXT_PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+// Zoom used when a single incident is shown (incident detail).
+const SINGLE_INCIDENT_ZOOM = 12;
 
 interface CambodiaNationalMapProps {
   incidents?: AdminIncident[];
   selectedId?: string;
   onSelectItem?: (id: string) => void;
   showFloodZones?: boolean;
+  /** Zoom the map opens at and returns to on reset (MAP_ZOOM_OPTIONS in admin settings). */
+  initialZoom?: number;
   heightClass?: string;
 }
 
-const SEVERITY_COLORS: Record<IncidentPriority, { fill: string; ring: string }> = {
-  CRITICAL: { fill: '#EF4444', ring: 'rgba(239,68,68,0.28)' },
-  HIGH: { fill: '#F59E0B', ring: 'rgba(245,158,11,0.24)' },
-  MEDIUM: { fill: '#3B82F6', ring: 'rgba(59,130,246,0.22)' },
-  LOW: { fill: '#10B981', ring: 'rgba(16,185,129,0.22)' },
+const SEVERITY_COLORS: Record<IncidentPriority, string> = {
+  CRITICAL: '#EF4444',
+  HIGH: '#F59E0B',
+  MEDIUM: '#3B82F6',
+  LOW: '#10B981',
 };
+
+// Illustrative only: no flood-risk data source exists yet.
+const FLOOD_ZONES = [
+  { center: [12.95, 103.55] as [number, number], radius: 45_000, color: '#EF4444' },
+  { center: [11.99, 105.46] as [number, number], radius: 35_000, color: '#F59E0B' },
+];
+
+/** Settings zoom (0.85 whole country ... 1.3 closest) to a Leaflet zoom level. */
+function leafletZoom(settingsZoom: number) {
+  if (settingsZoom <= 0.85) return 6;
+  if (settingsZoom <= 1) return 7;
+  if (settingsZoom <= 1.15) return 8;
+  return 9;
+}
+
+interface ReadyMap {
+  L: typeof import('leaflet');
+  map: LeafletMap;
+  pins: LayerGroup;
+  zones: LayerGroup;
+}
 
 export function CambodiaNationalMap({
   incidents = [],
@@ -27,171 +62,156 @@ export function CambodiaNationalMap({
   onSelectItem,
   showFloodZones = true,
   heightClass = 'h-[310px]',
+  initialZoom = 1,
 }: CambodiaNationalMapProps) {
-  const [zoom, setZoom] = useState(1);
-  const gridId = `adminTacGrid-${useId()}`;
+  const container = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState<ReadyMap | null>(null);
+  const [failed, setFailed] = useState(false);
+  const single = incidents.length === 1 ? incidents[0] : undefined;
+
+  // Leaflet needs the browser, so it is loaded only after the page renders.
+  useEffect(() => {
+    let cancelled = false;
+    let map: LeafletMap | undefined;
+    import('leaflet')
+      .then((L) => {
+        if (cancelled || !container.current) return;
+        map = L.map(container.current, { scrollWheelZoom: false }).setView(CAMBODIA_CENTER, 7);
+        L.tileLayer(TILE_URL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+        setReady({ L, map, zones: L.layerGroup().addTo(map), pins: L.layerGroup().addTo(map) });
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+      map?.remove();
+    };
+  }, []);
+
+  const resetView = () => {
+    if (!ready) return;
+    if (single) ready.map.setView(incidentMapPosition(single), SINGLE_INCIDENT_ZOOM);
+    else ready.map.setView(CAMBODIA_CENTER, leafletZoom(initialZoom));
+  };
+
+  // Opening view; re-applied when the saved zoom loads or the shown incident changes.
+  useEffect(() => {
+    if (!ready) return;
+    if (single) ready.map.setView(incidentMapPosition(single), SINGLE_INCIDENT_ZOOM);
+    else ready.map.setView(CAMBODIA_CENTER, leafletZoom(initialZoom));
+  }, [ready, single, initialZoom]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const { L, zones } = ready;
+    zones.clearLayers();
+    if (!showFloodZones) return;
+    for (const zone of FLOOD_ZONES) {
+      L.circle(zone.center, {
+        radius: zone.radius,
+        color: zone.color,
+        weight: 1,
+        opacity: 0.6,
+        fillColor: zone.color,
+        fillOpacity: 0.15,
+        interactive: false,
+      }).addTo(zones);
+    }
+  }, [ready, showFloodZones]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const { L, pins } = ready;
+    pins.clearLayers();
+    for (const incident of incidents) {
+      const selected = incident.id === selectedId;
+      const size = selected ? 22 : 16;
+      const label = `${incident.id} · ${incident.title}`;
+      const tooltip = document.createElement('span');
+      tooltip.textContent = label;
+
+      const pin = L.marker(incidentMapPosition(incident), {
+        icon: L.divIcon({
+          className: '',
+          iconSize: [size, size],
+          html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${
+            SEVERITY_COLORS[incident.priority]
+          };border:${selected ? 3 : 2}px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>`,
+        }),
+        // Focusable (Enter selects) only when selecting does something.
+        keyboard: Boolean(onSelectItem),
+        title: label,
+        alt: label,
+        zIndexOffset: selected ? 1000 : 0,
+      }).bindTooltip(tooltip);
+      if (onSelectItem) pin.on('click', () => onSelectItem(incident.id));
+      pin.addTo(pins);
+    }
+  }, [ready, incidents, selectedId, onSelectItem]);
+
+  // Bring the selected pin into view without changing the admin's zoom.
+  useEffect(() => {
+    if (!ready || !selectedId || single) return;
+    const incident = incidents.find((item) => item.id === selectedId);
+    if (incident) ready.map.panTo(incidentMapPosition(incident));
+    // Only when the selection changes, not on every filter change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, selectedId]);
+
+  if (failed) {
+    return (
+      <p
+        role="alert"
+        className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500"
+      >
+        The map could not be loaded.
+      </p>
+    );
+  }
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border border-[#192A44] bg-[#07101E] ${heightClass}`}
+      className={`flex w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white ${heightClass}`}
     >
-      {/* Zoom controls */}
-      <div className="absolute left-3 top-3 z-10 flex flex-col overflow-hidden rounded-lg border border-[#1E3354] bg-[#0D1A2F]/95">
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={container}
+          role="region"
+          aria-label="Incident map of Cambodia"
+          className="absolute inset-0 z-0 bg-slate-200"
+        />
         <button
           type="button"
-          onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.15).toFixed(2))))}
-          className="cursor-pointer border-b border-[#1E3354] p-1.5 text-slate-300 hover:bg-[#162947] hover:text-white"
-          aria-label="Zoom in"
+          onClick={resetView}
+          className="absolute right-3 top-3 z-1000 cursor-pointer rounded-md border-2 border-black/20 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+          aria-label="Reset map view"
+          title="Reset map view"
         >
-          <Plus className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
-          className="cursor-pointer border-b border-[#1E3354] p-1.5 text-slate-300 hover:bg-[#162947] hover:text-white"
-          aria-label="Zoom out"
-        >
-          <Minus className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom(1)}
-          className="cursor-pointer p-1.5 text-slate-300 hover:bg-[#162947] hover:text-white"
-          aria-label="Reset zoom"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-4 w-4" />
         </button>
       </div>
 
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="xMidYMid meet"
-        className="h-full w-full select-none transition-transform duration-200"
-        style={{ transform: `scale(${zoom})` }}
-      >
-        <defs>
-          <pattern id={gridId} width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#102038" strokeWidth="0.25" />
-          </pattern>
-        </defs>
-
-        <rect width="100" height="100" fill={`url(#${gridId})`} />
-
-        {/* Stylised Cambodia national boundary */}
-        <path
-          d="M 18,32 C 25,22 45,20 65,24 C 79,27 86,40 82,56 C 78,70 62,84 44,82 C 30,80 17,69 14,53 C 12,43 14,37 18,32 Z"
-          fill="#0E1E36"
-          stroke="#213B61"
-          strokeWidth="0.6"
-        />
-
-        {/* Tonle Sap lake basin */}
-        <ellipse
-          cx="37"
-          cy="47"
-          rx="7.5"
-          ry="4.2"
-          transform="rotate(24 37 47)"
-          fill="#153E75"
-          fillOpacity="0.65"
-          stroke="#2563EB"
-          strokeOpacity="0.6"
-          strokeWidth="0.45"
-        />
-
-        {/* Mekong river corridor */}
-        <path
-          d="M 65,18 C 63,34 61,51 56,64 C 53,73 51,82 49,89"
-          fill="none"
-          stroke="#2563EB"
-          strokeWidth="0.85"
-          strokeOpacity="0.7"
-        />
-
-        {/* Flood-prone zones */}
-        {showFloodZones && (
-          <g>
-            <circle
-              cx="24"
-              cy="42"
-              r="7.5"
-              fill="rgba(239,68,68,0.16)"
-              stroke="#EF4444"
-              strokeOpacity="0.45"
-              strokeWidth="0.35"
-            />
-            <circle
-              cx="68"
-              cy="47"
-              r="6.5"
-              fill="rgba(245,158,11,0.16)"
-              stroke="#F59E0B"
-              strokeOpacity="0.45"
-              strokeWidth="0.35"
-            />
-          </g>
-        )}
-
-        {/* Province labels */}
-        <g fill="#64748B" fontSize="2.4" fontWeight="600">
-          <text x="16" y="37">
-            Battambang
-          </text>
-          <text x="45" y="28">
-            Siem Reap
-          </text>
-          <text x="64" y="42">
-            Kampong Cham
-          </text>
-          <text x="53" y="61">
-            Phnom Penh
-          </text>
-        </g>
-
-        {/* Incident pins */}
-        {incidents.map((incident) => {
-          const palette = SEVERITY_COLORS[incident.priority];
-          const isSelected = incident.id === selectedId;
-          const pos = incidentMapPosition(incident);
-
-          return (
-            <g
-              key={incident.id}
-              onClick={() => onSelectItem?.(incident.id)}
-              className="cursor-pointer"
-            >
-              <title>{`${incident.id} · ${incident.title}`}</title>
-              <circle cx={pos.x} cy={pos.y} r={isSelected ? 5 : 3.5} fill={palette.ring} />
-              <circle
-                cx={pos.x}
-                cy={pos.y}
-                r={isSelected ? 2 : 1.5}
-                fill={palette.fill}
-                stroke={isSelected ? '#FFFFFF' : '#07101E'}
-                strokeWidth="0.4"
-              />
-            </g>
-          );
-        })}
-      </svg>
-
       {/* Legend */}
-      <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-[#182942] bg-[#091323]/95 px-3 py-1.5 text-[10px] text-slate-300">
-        <div className="flex flex-wrap items-center gap-3.5">
+      <div className="flex flex-wrap items-center gap-3.5 border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-[10px] text-slate-700">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-red-500" /> Critical
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-amber-500" /> High
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-blue-500" /> Medium
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Low
+        </span>
+        {showFloodZones && (
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-red-500" /> Critical
+            <span className="h-2 w-2 rounded-full border border-red-500/70 bg-red-500/20" />{' '}
+            Flood-prone zone (illustrative)
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" /> High
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-blue-500" /> Medium
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Low
-          </span>
-        </div>
-        <span className="hidden font-mono text-slate-500 sm:inline">11.5564° N, 104.9282° E</span>
+        )}
       </div>
     </div>
   );
