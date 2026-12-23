@@ -65,20 +65,23 @@ export function MapView() {
   }, [incidents, typeFilter, statusGroup]);
 
   const provinces = useMemo(() => {
-    const byProvince = new Map<string, AdminIncident[]>();
+    // Count per province and keep its highest-priority incident.
+    const byProvince = new Map<string, { name: string; count: number; top: AdminIncident }>();
     for (const incident of visible) {
-      const key = incident.province || 'Unknown province';
-      byProvince.set(key, [...(byProvince.get(key) ?? []), incident]);
+      const name = incident.province || 'Unknown province';
+      const entry = byProvince.get(name);
+      if (!entry) {
+        byProvince.set(name, { name, count: 1, top: incident });
+        continue;
+      }
+      entry.count += 1;
+      if (PRIORITY_RANK[incident.priority] > PRIORITY_RANK[entry.top.priority]) {
+        entry.top = incident;
+      }
     }
-    return [...byProvince.entries()]
-      .map(([name, items]) => ({
-        name,
-        count: items.length,
-        top: items.reduce((best, item) =>
-          PRIORITY_RANK[item.priority] > PRIORITY_RANK[best.priority] ? item : best,
-        ),
-      }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    return [...byProvince.values()].sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    );
   }, [visible]);
 
   const selected = visible.find((incident) => incident.id === selectedId) ?? visible[0];
