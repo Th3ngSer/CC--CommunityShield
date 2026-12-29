@@ -43,7 +43,7 @@ export function LocationPicker({ values, errors, onChange, onPick }: LocationPic
         onClick={locate}
         loading={locating}
         size="lg"
-        className="w-full rounded-2xl! font-bold!"
+        className="w-full rounded-lg! font-semibold!"
       >
         {!locating && <LocateFixed className="h-5 w-5" aria-hidden="true" />}
         {t(locating ? 'Finding your location...' : 'I am here: use my location')}

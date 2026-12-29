@@ -1,4 +1,4 @@
-import { formatDate } from '@/citizen-portal/lib/format-date';
+import { formatDate, formatDay } from '@/citizen-portal/lib/format-date';
 import {
   mockReports,
   sampleAlerts,
@@ -90,6 +90,7 @@ describe('translators', () => {
 
   it('formats dates and notifications in Khmer', () => {
     expect(formatDate('2026-12-18T03:20:00.000Z', KH)).toBe('18 ធ្នូ 2026, 10:20');
+    expect(formatDay('2026-12-18T20:20:00.000Z', KH)).toBe('19 ធ្នូ 2026');
     const items = buildNotifications(mockReports, [], sampleAlerts, KH);
     expect(items).toHaveLength(5);
     for (const { title, message } of items) expect(title + message).not.toMatch(/[a-z]/i);

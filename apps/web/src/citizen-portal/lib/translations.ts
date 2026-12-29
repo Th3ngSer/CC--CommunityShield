@@ -38,9 +38,15 @@ export const KH_MESSAGES = {
   'Report now': 'រាយការណ៍ឥឡូវនេះ',
   'It only takes a few short steps.': 'ត្រូវការតែប៉ុន្មានជំហានខ្លីៗប៉ុណ្ណោះ។',
   'See the flood map': 'មើលផែនទីទឹកជំនន់',
-  'Check my reports': 'មើលរបាយការណ៍របស់ខ្ញុំ',
   'In real danger? Call now': 'មានគ្រោះថ្នាក់ពិតប្រាកដ? សូមទូរស័ព្ទភ្លាម',
-  'My latest report': 'របាយការណ៍ចុងក្រោយរបស់ខ្ញុំ',
+  'My latest reports': 'របាយការណ៍ចុងក្រោយរបស់ខ្ញុំ',
+  'View all': 'មើលទាំងអស់',
+  'How it works': 'របៀបប្រើប្រាស់',
+  'Say what you see and where it is.': 'ប្រាប់អ្វីដែលអ្នកឃើញ និងទីកន្លែង។',
+  'An administrator checks it': 'អ្នកគ្រប់គ្រងពិនិត្យ',
+  'They confirm the report or explain why not.': 'គេបញ្ជាក់របាយការណ៍ ឬប្រាប់មូលហេតុដែលមិនទទួលយក។',
+  'Follow the progress': 'តាមដានដំណើរការ',
+  'See each update in My Reports.': 'មើលព័ត៌មានថ្មីនីមួយៗក្នុង «របាយការណ៍របស់ខ្ញុំ»។',
   'Flood warning': 'ការព្រមានទឹកជំនន់',
   Fire: 'ពន្លត់អគ្គិភ័យ',
   Ambulance: 'រថយន្តសង្គ្រោះ',
@@ -102,6 +108,7 @@ export const KH_MESSAGES = {
   'Zoom out': 'បង្រួម',
 
   // Report list, details and status
+  'See what is happening with each report you sent.': 'មើលដំណើរការនៃរបាយការណ៍នីមួយៗដែលអ្នកបានផ្ញើ។',
   Finished: 'បានបញ្ចប់',
   Active: 'មិនទាន់ចប់',
   'Your report was sent. You can follow its status here.':
@@ -145,6 +152,16 @@ export const KH_MESSAGES = {
 
   // Profile
   'Member since {date}': 'ជាសមាជិកតាំងពី {date}',
+  'Edit profile': 'កែប្រែប្រវត្តិរូប',
+  Name: 'ឈ្មោះ',
+  'Save changes': 'រក្សាទុកការកែប្រែ',
+  Cancel: 'បោះបង់',
+  'Not added': 'មិនទាន់បានបន្ថែម',
+  'Your profile was updated.': 'ប្រវត្តិរូបរបស់អ្នកត្រូវបានកែប្រែហើយ។',
+  'You sign in with this email, so it cannot be changed here.':
+    'អ្នកប្រើអ៊ីមែលនេះដើម្បីចូលគណនី ដូច្នេះមិនអាចកែប្រែនៅទីនេះបានទេ។',
+  'Demo mode: changes are kept only in this browser tab.':
+    'របៀបសាកល្បង៖ ការកែប្រែត្រូវបានរក្សាទុកតែក្នុងផ្ទាំងកម្មវិធីរុករកនេះប៉ុណ្ណោះ។',
   'Contact Information': 'ព័ត៌មានទំនាក់ទំនង',
   Email: 'អ៊ីមែល',
   'Mobile Phone': 'លេខទូរស័ព្ទ',
@@ -168,6 +185,11 @@ export const KH_ERRORS: Record<string, string> = {
   'The photo could not be uploaded. Your report is still saved. Try again.':
     'មិនអាចបញ្ជូនរូបថតបានទេ។ របាយការណ៍របស់អ្នកនៅតែរក្សាទុក។ សូមព្យាយាមម្តងទៀត។',
   'Your profile is not available.': 'មិនអាចបង្ហាញប្រវត្តិរូបរបស់អ្នកបានទេ។',
+  'Enter your name.': 'សូមបញ្ចូលឈ្មោះរបស់អ្នក។',
+  'Keep your name under 100 characters.': 'ឈ្មោះមិនត្រូវលើស 100 តួអក្សរទេ។',
+  'Enter a valid phone number, for example +855 12 345 678.':
+    'សូមបញ្ចូលលេខទូរស័ព្ទឱ្យបានត្រឹមត្រូវ ឧទាហរណ៍ +855 12 345 678។',
+  'Keep the emergency contact under 100 characters.': 'អ្នកទំនាក់ទំនងពេលអាសន្នមិនត្រូវលើស 100 តួអក្សរទេ។',
   'Sign out failed. Try again.': 'ការចាកចេញបរាជ័យ។ សូមព្យាយាមម្តងទៀត។',
   'Describe the incident in at least 10 characters.': 'សូមពិពណ៌នាអំពីឧប្បត្តិហេតុយ៉ាងតិច 10 តួអក្សរ។',
   'Keep the description under 2000 characters.': 'ការពិពណ៌នាមិនត្រូវលើស 2000 តួអក្សរទេ។',
@@ -220,8 +242,8 @@ export const KH_SAMPLES: Record<string, string> = {
   'Mekong Level': 'កម្ពស់ទឹកមេគង្គ',
   '4.35m': '4.35 ម',
   Normal: 'ធម្មតា',
-  'Open Shelters': 'ជម្រកបើក',
-  '14': '14',
+  'Open Shelters': 'ជម្រកដែលបើកទទួល',
+  '14': '14 កន្លែង',
   Available: 'អាចចូលបាន',
   Response: 'ការឆ្លើយតប',
   '~14m': '~14 នាទី',

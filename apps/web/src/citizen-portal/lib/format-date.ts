@@ -1,12 +1,16 @@
 import { TRANSLATORS, type Translator } from './translate';
 
-const formatter = new Intl.DateTimeFormat('en-GB', {
+const DAY = {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
+  timeZone: 'Asia/Phnom_Penh',
+} as const;
+const dayFormatter = new Intl.DateTimeFormat('en-GB', DAY);
+const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+  ...DAY,
   hour: '2-digit',
   minute: '2-digit',
-  timeZone: 'Asia/Phnom_Penh',
 });
 
 // Some browsers ship without Khmer month names, so they are listed here.
@@ -26,8 +30,7 @@ const KH_MONTHS: Record<string, string> = {
   Dec: 'ធ្នូ',
 };
 
-/** Formats a UTC ISO timestamp in Cambodia time. */
-export function formatDate(iso: string, { language, t }: Translator = TRANSLATORS.EN): string {
+function format(formatter: Intl.DateTimeFormat, iso: string, { language, t }: Translator): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return t('Unknown date');
   if (language === 'EN') return formatter.format(date);
@@ -35,4 +38,14 @@ export function formatDate(iso: string, { language, t }: Translator = TRANSLATOR
     .formatToParts(date)
     .map(({ type, value }) => (type === 'month' ? (KH_MONTHS[value] ?? value) : value))
     .join('');
+}
+
+/** Formats a UTC ISO timestamp in Cambodia time. */
+export function formatDate(iso: string, translator: Translator = TRANSLATORS.EN): string {
+  return format(timeFormatter, iso, translator);
+}
+
+/** Like `formatDate`, but without the time. */
+export function formatDay(iso: string, translator: Translator = TRANSLATORS.EN): string {
+  return format(dayFormatter, iso, translator);
 }

@@ -20,10 +20,8 @@ const DEFAULT_STYLE = { icon: CircleAlert, className: 'bg-blue-100 text-blue-700
 export function IncidentTypeIcon({ type }: { type?: IncidentType }) {
   const { icon: Icon, className } = type ? TYPE_STYLE[type] : DEFAULT_STYLE;
   return (
-    <span
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${className}`}
-    >
-      <Icon className="h-5.5 w-5.5" aria-hidden="true" />
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${className}`}>
+      <Icon className="h-5 w-5" aria-hidden="true" />
     </span>
   );
 }

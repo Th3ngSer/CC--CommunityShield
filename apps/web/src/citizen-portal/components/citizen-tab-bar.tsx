@@ -24,11 +24,11 @@ export function CitizenTabBar() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={`flex flex-col items-center gap-0.5 px-1 py-2 text-center text-xs ${
-              active ? 'font-bold text-blue-800' : 'font-medium text-slate-600'
+              active ? 'font-semibold text-blue-800' : 'font-medium text-slate-600'
             }`}
           >
             <span
-              className={`flex h-8 w-12 items-center justify-center rounded-full ${
+              className={`flex h-8 w-12 items-center justify-center rounded-lg ${
                 primary ? 'bg-red-600 text-white' : active ? 'bg-blue-100' : ''
               }`}
             >

@@ -123,14 +123,14 @@ export function AuthForm({ mode, next, registered = false }: AuthFormProps) {
   );
 
   return (
-    <div className="citizen-portal flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-sky-100 via-blue-50 to-cyan-100 px-4 py-10 text-slate-900">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+    <div className="citizen-portal flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 py-10 text-slate-900">
+      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-5">
           <Link href="/" className="font-bold text-blue-700 hover:underline">
             CommunityShield
           </Link>
         </div>
-        <FloodScene className="mb-4 w-full rounded-2xl bg-sky-100" />
+        <FloodScene className="mb-5 h-32 w-full rounded-lg bg-linear-to-r from-[#0B3358] to-[#0E6A8F]" />
         <h1 className="m-0 max-w-none text-2xl font-bold leading-snug text-slate-900">
           {copy.title}
         </h1>

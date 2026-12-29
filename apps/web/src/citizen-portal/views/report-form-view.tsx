@@ -22,10 +22,10 @@ const URGENCY_STYLE: Record<Urgency, { dot: string; selected: string }> = {
   Moderate: { dot: 'bg-blue-600', selected: 'border-blue-500 bg-blue-50 text-blue-800' },
 };
 
-const CHOICE_CLASS = 'cursor-pointer rounded-2xl border-2 p-3 text-base transition';
+const CHOICE_CLASS = 'cursor-pointer rounded-xl border p-3 text-base transition';
 const UNSELECTED = 'border-slate-200 bg-white text-slate-700 hover:border-blue-300';
 const MAIN_BUTTON =
-  'ml-auto inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3.5 text-base font-bold text-white shadow-md transition disabled:opacity-50';
+  'ml-auto inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold text-white transition disabled:opacity-50';
 
 type Step = 'what' | 'where' | 'details';
 
@@ -74,7 +74,7 @@ export function ReportFormView() {
         event.preventDefault();
         handleNext();
       }}
-      className="mx-auto max-w-2xl space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+      className="mx-auto max-w-2xl space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-8"
     >
       <div>
         <p className="text-sm font-semibold text-blue-700">
@@ -84,14 +84,14 @@ export function ReportFormView() {
           {STEPS.map((name, position) => (
             <span
               key={name}
-              className={`h-2 flex-1 rounded-full ${position <= index ? 'bg-blue-600' : 'bg-slate-200'}`}
+              className={`h-1 flex-1 rounded-full ${position <= index ? 'bg-blue-600' : 'bg-slate-200'}`}
             />
           ))}
         </div>
         <h2
           ref={heading}
           tabIndex={-1}
-          className="mt-4 text-2xl font-extrabold text-slate-900 outline-none"
+          className="mt-4 text-2xl font-bold text-slate-900 outline-none"
         >
           {t(TITLES[step])}
         </h2>
@@ -179,7 +179,7 @@ export function ReportFormView() {
             type="button"
             disabled={form.submitting}
             onClick={() => goTo(index - 1)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-3.5 text-base font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-base font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             {t('Back')}
@@ -195,7 +195,7 @@ export function ReportFormView() {
             {t(form.submitting ? 'Sending Report...' : 'Send report')}
           </button>
         ) : (
-          <button type="submit" className={`${MAIN_BUTTON} bg-blue-600 hover:bg-blue-700`}>
+          <button type="submit" className={`${MAIN_BUTTON} bg-blue-700 hover:bg-blue-800`}>
             {t('Next')}
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>

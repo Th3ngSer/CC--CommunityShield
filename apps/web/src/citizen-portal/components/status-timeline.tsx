@@ -7,7 +7,7 @@ import type { CitizenReport } from '../types/report.types';
 
 const STATE_CLASS = {
   done: 'border-emerald-500 bg-emerald-100 text-emerald-700',
-  current: 'border-[#1D6FE8] bg-[#1D6FE8] text-white',
+  current: 'border-blue-700 bg-blue-700 text-white',
   upcoming: 'border-slate-300 text-transparent',
 } as const;
 

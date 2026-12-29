@@ -12,7 +12,7 @@ export function PageTitle({ title, subtitle, action }: PageTitleProps) {
   return (
     <div className="flex items-start justify-between gap-2">
       <div>
-        <h2 className="text-xl font-extrabold leading-tight text-slate-900">{title}</h2>
+        <h2 className="text-xl font-bold leading-tight text-slate-900">{title}</h2>
         {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
       </div>
       {action}

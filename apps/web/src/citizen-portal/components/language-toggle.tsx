@@ -12,7 +12,7 @@ export function LanguageToggle() {
       type="button"
       onClick={() => update({ language: english ? 'KH' : 'EN' })}
       lang={english ? 'km' : 'en'}
-      className="flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 hover:border-blue-400 hover:text-slate-900"
+      className="flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900"
     >
       {english ? 'ខ្មែរ' : 'English'}
     </button>
