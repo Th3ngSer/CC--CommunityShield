@@ -1,57 +1,53 @@
-/** Decorative picture: a stilt house above the water and a rescue boat. */
+const WIDTH = 1440;
+const HEIGHT = 400;
+
+/** Back to front. `length` must divide WIDTH, so the drift repeats without a jump. */
+const WAVES = [
+  { top: 215, swell: 78, length: 1440, opacity: 0.1, seconds: 60 },
+  { top: 262, swell: 60, length: 720, opacity: 0.12, seconds: 48 },
+  { top: 305, swell: 56, length: 1440, opacity: 0.16, seconds: 40 },
+  { top: 350, swell: 36, length: 720, opacity: 0.2, seconds: 32 },
+];
+
+/** Starts one screen to the left, which leaves room to drift right. */
+function crestPath(top: number, swell: number, length: number): string {
+  const half = length / 2;
+  const curves = `t${half} 0`.repeat((WIDTH * 2.5) / half - 1);
+  return `M${-WIDTH * 1.25} ${top}q${half / 2} ${-swell} ${half} 0${curves}`;
+}
+
+/** Decorative picture: see-through water that rises to the right and drifts slowly. */
 export function FloodScene({ className = '' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 320 180"
-      preserveAspectRatio="xMidYMax slice"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      preserveAspectRatio="xMaxYMax slice"
       className={className}
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="262" cy="42" r="22" fill="#FDE68A" />
-      <g fill="#FFFFFF" opacity="0.85">
-        <ellipse cx="66" cy="38" rx="26" ry="10" />
-        <ellipse cx="84" cy="30" rx="18" ry="11" />
-        <ellipse cx="206" cy="30" rx="20" ry="8" />
+      <g transform={`rotate(-6 ${WIDTH / 2} ${HEIGHT})`}>
+        {WAVES.map(({ top, swell, length, opacity, seconds }, index) => {
+          const crest = crestPath(top, swell, length);
+          return (
+            <g
+              key={top}
+              className="citizen-wave"
+              style={{
+                animationDuration: `${seconds}s`,
+                animationDirection: index % 2 ? 'reverse' : 'normal',
+              }}
+            >
+              <path
+                d={`${crest}V${HEIGHT * 2}H${-WIDTH * 1.25}Z`}
+                fill="#67D3F0"
+                opacity={opacity}
+              />
+              <path d={crest} fill="none" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1.5" />
+            </g>
+          );
+        })}
       </g>
-
-      {/* Palm tree */}
-      <path d="M40 142c4-24 4-42 0-62" stroke="#92400E" strokeWidth="6" fill="none" />
-      <g fill="#34D399">
-        <path d="M40 82C26 68 14 70 6 82c12-4 22-4 34 0Z" />
-        <path d="M40 82c14-14 26-12 34 0-12-4-22-4-34 0Z" />
-        <path d="M40 82C34 64 40 54 52 50c-4 10-6 20-12 32Z" />
-      </g>
-
-      {/* House on stilts */}
-      <g stroke="#92400E" strokeWidth="5">
-        <path d="M98 116v34M122 116v34M146 116v34M170 116v34" />
-      </g>
-      <rect x="90" y="76" width="88" height="42" rx="3" fill="#FEF3C7" />
-      <path d="M80 80 134 44l54 36Z" fill="#F97316" />
-      <rect x="124" y="90" width="20" height="28" rx="2" fill="#B45309" />
-      <rect x="100" y="88" width="15" height="14" rx="2" fill="#7DD3FC" />
-      <rect x="153" y="88" width="15" height="14" rx="2" fill="#7DD3FC" />
-
-      {/* Two people in a rescue boat */}
-      <g>
-        <circle cx="234" cy="106" r="7" fill="#FCD9B6" />
-        <path d="M225 128c0-9 4-14 9-14s9 5 9 14Z" fill="#FBBF24" />
-        <circle cx="258" cy="108" r="6" fill="#FCD9B6" />
-        <path d="M250 128c0-8 3-13 8-13s8 5 8 13Z" fill="#34D399" />
-        <path d="M204 126h84c-4 14-12 20-22 20h-40c-10 0-18-6-22-20Z" fill="#EF4444" />
-        <path d="M206 132h80" stroke="#FFFFFF" strokeWidth="3" />
-      </g>
-
-      <path
-        d="M0 144c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 80 0v36H0Z"
-        fill="#38BDF8"
-      />
-      <path
-        d="M0 158c20-7 40-7 60 0s40 7 60 0 40-7 60 0 40 7 60 0 40-7 80 0v22H0Z"
-        fill="#BAE6FD"
-        opacity="0.7"
-      />
     </svg>
   );
 }

@@ -52,6 +52,21 @@
   line-height: 1.7;
 }
 
+/* The water on the citizen home and sign-in pages. */
+.citizen-wave {
+  animation: citizen-wave linear infinite;
+}
+@keyframes citizen-wave {
+  to {
+    transform: translateX(1440px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .citizen-wave {
+    animation: none;
+  }
+}
+
 .site-header,
 .site-footer {
   display: flex;

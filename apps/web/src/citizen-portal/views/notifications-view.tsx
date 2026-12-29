@@ -18,7 +18,7 @@ const STYLE: Record<CitizenNotification['severity'], { icon: LucideIcon; classNa
 
 function cardClass({ severity, unread }: CitizenNotification): string {
   const base =
-    'flex w-full gap-3.5 rounded-2xl border p-4 text-left shadow-sm transition hover:shadow-md';
+    'flex w-full gap-3.5 rounded-xl border p-4 text-left transition-colors hover:border-slate-400';
   if (severity === 'critical') return `${base} border-red-200 bg-red-50`;
   return `${base} ${unread ? 'border-blue-300 bg-blue-50/60' : 'border-slate-200 bg-white'}`;
 }
@@ -41,7 +41,7 @@ function NotificationBody({ item }: { item: CitizenNotification }) {
           <span className="flex items-center gap-1.5 text-xs text-slate-600">
             {formatDate(item.at, translator)}
             {item.unread && (
-              <span className="h-2 w-2 rounded-full bg-[#1D6FE8]">
+              <span className="h-2 w-2 rounded-full bg-blue-700">
                 <span className="sr-only">{t('unread')}</span>
               </span>
             )}

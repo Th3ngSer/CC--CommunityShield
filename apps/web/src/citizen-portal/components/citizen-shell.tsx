@@ -16,15 +16,15 @@ export function CitizenShell({ children }: { children: ReactNode }) {
     <NotificationsProvider>
       <div
         lang={language === 'KH' ? 'km' : 'en'}
-        className="citizen-portal flex min-h-screen bg-[#F3F8FE] pb-24 text-slate-900 lg:pb-0"
+        className="citizen-portal flex min-h-screen bg-slate-50 pb-24 text-slate-900 lg:pb-0"
       >
         <CitizenSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <CitizenHeader />
-          <div className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-5 sm:px-6">
+          <div className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
             {children}
           </div>
-          <p className="px-4 py-3 text-center text-xs text-slate-600">
+          <p className="border-t border-slate-200 px-4 py-4 text-center text-xs text-slate-600">
             {t(
               'Academic prototype. Not an official emergency service: sending a report does not call real help.',
             )}
