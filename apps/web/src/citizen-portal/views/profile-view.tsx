@@ -5,30 +5,28 @@ import {
   ClipboardList,
   LogOut,
   Mail,
+  Pencil,
   Phone,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { fetchCurrentUser, logout } from '@/auth/api/auth-api';
+import { logout } from '@/auth/api/auth-api';
+import { CAN_EDIT_PROFILE, fetchProfile, saveProfile } from '../api/profile-api';
 import { USE_MOCK } from '../api/report-api';
 import { ERROR_CLASS } from '../components/form-styles';
 import { LoadError, Loading } from '../components/load-state';
 import { SampleTag } from '../components/page-title';
 import { Panel } from '../components/panel';
+import { ProfileForm } from '../components/profile-form';
 import { useLoad } from '../hooks/use-reports';
 import { useSettings } from '../hooks/use-settings';
 import { useTranslation } from '../hooks/use-translation';
 import { formatDay } from '../lib/format-date';
 import type { Language } from '../lib/translate';
-
-// The API user has no phone or emergency contact, so these show in demo mode only.
-const SAMPLE_CONTACTS = [
-  { label: 'Mobile Phone', value: '+855 12 345 678', icon: Phone },
-  { label: 'Emergency Contact', value: 'Dara Sok (Family)', icon: UsersRound },
-] as const;
+import type { ProfileValues } from '../types/profile.types';
 
 const ALERT_SETTINGS = [
   {
@@ -67,10 +65,18 @@ export function ProfileView() {
   const router = useRouter();
   const translator = useTranslation();
   const { t, sample } = translator;
-  const { data: user, error, loading, reload } = useLoad(fetchCurrentUser);
+  const { data: user, error, loading, reload } = useLoad(fetchProfile);
   const { settings, update } = useSettings();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  const [mode, setMode] = useState<'view' | 'edit' | 'saved'>('view');
+  const editButton = useRef<HTMLButtonElement>(null);
+
+  const closeForm = (next: 'view' | 'saved') => {
+    setMode(next);
+    editButton.current?.focus();
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -89,21 +95,32 @@ export function ProfileView() {
     return <LoadError message={error ?? 'Your profile is not available.'} onRetry={reload} />;
   }
 
+  const handleSave = (values: ProfileValues) => {
+    saveProfile(user.id, values);
+    reload();
+    closeForm('saved');
+  };
+
   const contacts = [
     { label: 'Email', value: user.email, icon: Mail } as const,
-    ...(USE_MOCK ? SAMPLE_CONTACTS : []),
+    ...(USE_MOCK
+      ? ([
+          { label: 'Mobile Phone', value: user.phone, icon: Phone },
+          { label: 'Emergency Contact', value: user.emergencyContact, icon: UsersRound },
+        ] as const)
+      : []),
   ];
 
   return (
     <>
-      <section className="flex items-center gap-4 rounded-2xl bg-linear-to-r from-[#0B3358] to-[#0E6A8F] px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-linear-to-r from-[#0B3358] to-[#0E6A8F] px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">
         <span
           aria-hidden="true"
           className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold text-[#0B3358] sm:h-20 sm:w-20 sm:text-2xl"
         >
           {initials(sample(user.displayName))}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="break-words text-xl font-bold leading-tight text-white sm:text-2xl">
             {sample(user.displayName)}
           </h2>
@@ -111,23 +128,51 @@ export function ProfileView() {
             {t('Member since {date}', { date: formatDay(user.createdAt, translator) })}
           </p>
         </div>
+        {CAN_EDIT_PROFILE && (
+          <button
+            ref={editButton}
+            type="button"
+            aria-expanded={mode === 'edit'}
+            onClick={() => setMode('edit')}
+            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:bg-sky-100 sm:w-auto"
+          >
+            <Pencil className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t('Edit profile')}
+          </button>
+        )}
       </section>
 
+      {mode === 'saved' && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+        >
+          {t('Your profile was updated.')}
+        </p>
+      )}
+
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Panel title={t('Contact Information')} action={USE_MOCK && <SampleTag />}>
-          <dl className="divide-y divide-slate-200">
-            {contacts.map(({ label, value, icon }) => (
-              <div key={label} className="flex items-center gap-3.5 py-3.5 last:pb-0">
-                <RowIcon icon={icon} />
-                <div className="min-w-0">
-                  <dt className="text-sm text-slate-600">{t(label)}</dt>
-                  <dd className="break-words text-base font-semibold text-slate-900">
-                    {sample(value)}
-                  </dd>
+        <Panel
+          title={t(mode === 'edit' ? 'Edit profile' : 'Contact Information')}
+          action={USE_MOCK && <SampleTag />}
+        >
+          {mode === 'edit' ? (
+            <ProfileForm profile={user} onSave={handleSave} onCancel={() => closeForm('view')} />
+          ) : (
+            <dl className="divide-y divide-slate-200">
+              {contacts.map(({ label, value, icon }) => (
+                <div key={label} className="flex items-center gap-3.5 py-3.5 last:pb-0">
+                  <RowIcon icon={icon} />
+                  <div className="min-w-0">
+                    <dt className="text-sm text-slate-600">{t(label)}</dt>
+                    <dd className="break-words text-base font-semibold text-slate-900">
+                      {value ? sample(value) : t('Not added')}
+                    </dd>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </dl>
+              ))}
+            </dl>
+          )}
         </Panel>
 
         <div className="space-y-6">

@@ -87,6 +87,12 @@ export const mockReports: CitizenReport[] = [
 
 // No API provides warnings, river levels or shelters, so these appear in demo
 // mode only and are labelled as sample data on every screen.
+/** The API user has neither of these. */
+export const sampleContacts = {
+  phone: '+855 12 345 678',
+  emergencyContact: 'Dara Sok (Family)',
+};
+
 export const sampleWarning = {
   title: 'Prek Thnot River, Kampong Speu',
   message:

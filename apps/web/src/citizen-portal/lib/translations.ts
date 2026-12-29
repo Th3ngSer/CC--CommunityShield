@@ -152,6 +152,16 @@ export const KH_MESSAGES = {
 
   // Profile
   'Member since {date}': 'ជាសមាជិកតាំងពី {date}',
+  'Edit profile': 'កែប្រែប្រវត្តិរូប',
+  Name: 'ឈ្មោះ',
+  'Save changes': 'រក្សាទុកការកែប្រែ',
+  Cancel: 'បោះបង់',
+  'Not added': 'មិនទាន់បានបន្ថែម',
+  'Your profile was updated.': 'ប្រវត្តិរូបរបស់អ្នកត្រូវបានកែប្រែហើយ។',
+  'You sign in with this email, so it cannot be changed here.':
+    'អ្នកប្រើអ៊ីមែលនេះដើម្បីចូលគណនី ដូច្នេះមិនអាចកែប្រែនៅទីនេះបានទេ។',
+  'Demo mode: changes are kept only in this browser tab.':
+    'របៀបសាកល្បង៖ ការកែប្រែត្រូវបានរក្សាទុកតែក្នុងផ្ទាំងកម្មវិធីរុករកនេះប៉ុណ្ណោះ។',
   'Contact Information': 'ព័ត៌មានទំនាក់ទំនង',
   Email: 'អ៊ីមែល',
   'Mobile Phone': 'លេខទូរស័ព្ទ',
@@ -175,6 +185,11 @@ export const KH_ERRORS: Record<string, string> = {
   'The photo could not be uploaded. Your report is still saved. Try again.':
     'មិនអាចបញ្ជូនរូបថតបានទេ។ របាយការណ៍របស់អ្នកនៅតែរក្សាទុក។ សូមព្យាយាមម្តងទៀត។',
   'Your profile is not available.': 'មិនអាចបង្ហាញប្រវត្តិរូបរបស់អ្នកបានទេ។',
+  'Enter your name.': 'សូមបញ្ចូលឈ្មោះរបស់អ្នក។',
+  'Keep your name under 100 characters.': 'ឈ្មោះមិនត្រូវលើស 100 តួអក្សរទេ។',
+  'Enter a valid phone number, for example +855 12 345 678.':
+    'សូមបញ្ចូលលេខទូរស័ព្ទឱ្យបានត្រឹមត្រូវ ឧទាហរណ៍ +855 12 345 678។',
+  'Keep the emergency contact under 100 characters.': 'អ្នកទំនាក់ទំនងពេលអាសន្នមិនត្រូវលើស 100 តួអក្សរទេ។',
   'Sign out failed. Try again.': 'ការចាកចេញបរាជ័យ។ សូមព្យាយាមម្តងទៀត។',
   'Describe the incident in at least 10 characters.': 'សូមពិពណ៌នាអំពីឧប្បត្តិហេតុយ៉ាងតិច 10 តួអក្សរ។',
   'Keep the description under 2000 characters.': 'ការពិពណ៌នាមិនត្រូវលើស 2000 តួអក្សរទេ។',

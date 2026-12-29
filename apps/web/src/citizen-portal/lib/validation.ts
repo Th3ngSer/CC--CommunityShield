@@ -1,3 +1,5 @@
+import { NAME_MAX } from '@/auth/lib/validation';
+import type { ProfileErrors, ProfileValues } from '../types/profile.types';
 import type { NewReport, ReportFormErrors, ReportFormValues } from '../types/report.types';
 
 // Draft limits from docs/api.md. The API repeats every check; these only give
@@ -63,4 +65,24 @@ export async function validatePhoto(file: Blob): Promise<string | null> {
   const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   const matches = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
   return matches(JPEG_SIGNATURE) || matches(PNG_SIGNATURE) ? null : 'Choose a JPEG or PNG photo.';
+}
+
+const CONTACT_MAX = 100;
+
+/** Only the name is required. Messages have Khmer versions. */
+export function validateProfile(values: ProfileValues): ProfileErrors {
+  const errors: ProfileErrors = {};
+  const name = values.displayName.trim();
+  if (!name) errors.displayName = 'Enter your name.';
+  else if (name.length > NAME_MAX) errors.displayName = 'Keep your name under 100 characters.';
+
+  const phone = values.phone.trim();
+  const digits = phone.replace(/\D/g, '').length;
+  if (phone && (!/^\+?[\d\s-]+$/.test(phone) || digits < 8 || digits > 15)) {
+    errors.phone = 'Enter a valid phone number, for example +855 12 345 678.';
+  }
+  if (values.emergencyContact.trim().length > CONTACT_MAX) {
+    errors.emergencyContact = 'Keep the emergency contact under 100 characters.';
+  }
+  return errors;
 }
