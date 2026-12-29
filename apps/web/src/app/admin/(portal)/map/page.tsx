@@ -1,13 +1,5 @@
-import { Map as MapIcon } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { MapView } from '@/admin-portal/views/map-view';
 
 export default function MapMonitoringPage() {
-  return (
-    <ComingSoon
-      icon={MapIcon}
-      title="Map Monitoring"
-      description="A full-screen national map with live incident pins, flood zones and province filters."
-    />
-  );
+  return <MapView />;
 }

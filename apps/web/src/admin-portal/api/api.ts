@@ -2,11 +2,12 @@ import type { IncidentSummary, PaginatedResponse } from '@communityshield/contra
 
 import { apiRequest } from '@/shared/lib/api/client';
 import { mockIncidents, mockResponders } from '../lib/mock-data';
-import type { AdminIncident, AdminUser, Responder } from '../types/types';
+import type { AdminIncident, Responder } from '../types/types';
 
-// The incident and auth endpoints in docs/api.md are not implemented in the
-// API yet. Until they are, the admin portal runs on mock data. Set
+// The incident endpoints in docs/api.md are not implemented in the API yet.
+// Until they are, the admin portal runs on mock data. Set
 // NEXT_PUBLIC_ADMIN_USE_MOCK=false to call the real API through /api/v1.
+// Sign-in, sign-out and the current user live in src/auth/api/auth-api.ts.
 export const USE_MOCK = process.env.NEXT_PUBLIC_ADMIN_USE_MOCK !== 'false';
 
 // In-memory copy so verify/reject changes persist while navigating in mock mode.
@@ -32,6 +33,8 @@ function toAdminIncident(summary: IncidentSummary): AdminIncident {
     description: summary.description,
     location,
     province: '',
+    latitude: summary.latitude ?? undefined,
+    longitude: summary.longitude ?? undefined,
     priority: 'MEDIUM',
     status: summary.status,
     reporterName: 'Citizen',
@@ -124,34 +127,4 @@ export async function assignIncident(id: string, responder: Responder): Promise<
     assignedTeam: responder.displayName,
     assignedResponderId: responder.id,
   };
-}
-
-export async function login(email: string, password: string): Promise<AdminUser> {
-  if (USE_MOCK) {
-    return {
-      id: 'mock-admin',
-      email,
-      displayName: 'Administrator',
-      role: 'ADMIN',
-      createdAt: new Date().toISOString(),
-    };
-  }
-
-  const user = await apiRequest<AdminUser>('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
-
-  if (user.role !== 'ADMIN') {
-    await logout();
-    throw new Error('This account is not an administrator.');
-  }
-
-  return user;
-}
-
-export async function logout(): Promise<void> {
-  if (USE_MOCK) return;
-
-  await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' });
 }

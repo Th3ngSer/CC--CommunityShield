@@ -1,13 +1,5 @@
-import { Users } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { TeamsView } from '@/admin-portal/views/teams-view';
 
 export default function ResponseTeamsPage() {
-  return (
-    <ComingSoon
-      icon={Users}
-      title="Response Teams"
-      description="Manage responder teams, their availability, and the incidents assigned to them."
-    />
-  );
+  return <TeamsView />;
 }

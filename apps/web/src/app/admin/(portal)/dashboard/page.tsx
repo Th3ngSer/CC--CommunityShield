@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -17,6 +17,7 @@ import { USE_MOCK } from '@/admin-portal/api/api';
 import { CambodiaNationalMap } from '@/admin-portal/components/cambodia-national-map';
 import { formatReportedAt } from '@/admin-portal/components/incident-table';
 import { PriorityBadge, StatusBadge } from '@/admin-portal/components/status-badge';
+import { useApiHealth } from '@/admin-portal/hooks/use-api-health';
 import { useIncidents } from '@/admin-portal/hooks/use-incidents';
 import type { AdminIncident } from '@/admin-portal/types/types';
 
@@ -44,22 +45,6 @@ function buildSeries(incidents: AdminIncident[], range: StatsRange, now: number)
   return counts;
 }
 
-function useApiHealth() {
-  const [state, setState] = useState<'checking' | 'ok' | 'error'>('checking');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/v1/health', { signal: controller.signal })
-      .then((response) => setState(response.ok ? 'ok' : 'error'))
-      .catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) setState('error');
-      });
-    return () => controller.abort();
-  }, []);
-
-  return state;
-}
-
 function Sparkline({ series, stroke }: { series: number[]; stroke: string }) {
   const max = Math.max(1, ...series);
   const points = series
@@ -85,7 +70,7 @@ function Sparkline({ series, stroke }: { series: number[]; stroke: string }) {
   );
 }
 
-const cardClass = 'rounded-xl border border-[#1D304D] bg-[#0F1D32] p-4';
+const cardClass = 'rounded-xl border border-slate-200 bg-white p-4';
 
 export default function AdminDashboardPage() {
   const { incidents, loading, error } = useIncidents();
@@ -178,45 +163,45 @@ export default function AdminDashboardPage() {
       title: 'Total Incidents',
       value: counts.total,
       note: `${counts.critical} critical`,
-      noteClass: 'text-red-400',
+      noteClass: 'text-red-700',
       showTrendIcon: true,
       icon: AlertTriangle,
-      iconClass: 'border-red-700/70 bg-red-950 text-red-400',
+      iconClass: 'border-red-200 bg-red-50 text-red-700',
       series: trend(),
-      stroke: '#F87171',
+      stroke: '#EF4444',
     },
     {
       title: 'Pending Reports',
       value: counts.pending,
       note: `${counts.awaitingAssignment} verified, awaiting assignment`,
-      noteClass: 'text-amber-400',
+      noteClass: 'text-amber-700',
       showTrendIcon: false,
       icon: Clock,
-      iconClass: 'border-amber-700/70 bg-amber-950 text-amber-400',
+      iconClass: 'border-amber-200 bg-amber-50 text-amber-700',
       series: trend('SUBMITTED'),
-      stroke: '#FBBF24',
+      stroke: '#F59E0B',
     },
     {
       title: 'In Response',
       value: counts.active,
       note: `${activeProvinces} province${activeProvinces === 1 ? '' : 's'} active`,
-      noteClass: 'text-[#60A5FA]',
+      noteClass: 'text-blue-600',
       showTrendIcon: false,
       icon: ShieldAlert,
-      iconClass: 'border-blue-700/70 bg-blue-950 text-[#3B9BFF]',
+      iconClass: 'border-blue-200 bg-blue-50 text-blue-600',
       series: trend('VERIFIED', 'ASSIGNED', 'IN_PROGRESS'),
-      stroke: '#3B9BFF',
+      stroke: '#2589F5',
     },
     {
       title: 'Resolved Incidents',
       value: counts.resolved,
       note: `${percent(counts.resolved).toFixed(1)}% cleared`,
-      noteClass: 'text-emerald-400',
+      noteClass: 'text-emerald-700',
       showTrendIcon: true,
       icon: CheckCircle2,
-      iconClass: 'border-emerald-700/70 bg-emerald-950 text-emerald-400',
+      iconClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
       series: trend('RESOLVED'),
-      stroke: '#34D399',
+      stroke: '#10B981',
     },
   ];
 
@@ -244,7 +229,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-4">
       {error && (
-        <p className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[12px] text-red-400">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
           {error}
         </p>
       )}
@@ -256,10 +241,10 @@ export default function AdminDashboardPage() {
           return (
             <div
               key={kpi.title}
-              className="space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] px-5 py-4"
+              className="space-y-3 rounded-xl border border-slate-200 bg-white px-5 py-4"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-slate-400">{kpi.title}</span>
+                <span className="text-[12px] font-medium text-slate-500">{kpi.title}</span>
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-lg border ${kpi.iconClass}`}
                 >
@@ -268,7 +253,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[30px] font-bold leading-none tracking-tight text-white">
+                  <div className="text-[30px] font-bold leading-none tracking-tight text-slate-900">
                     {loading ? '–' : kpi.value}
                   </div>
                   <div
@@ -290,17 +275,17 @@ export default function AdminDashboardPage() {
         <div className={`${cardClass} min-w-0 space-y-3 lg:col-span-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#3B9BFF]" />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
               <div>
-                <h2 className="text-[15px] font-bold text-white">
+                <h2 className="text-[15px] font-bold text-slate-900">
                   Cambodia Flood Risk &amp; Incident Map
                 </h2>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   Reported incidents by province and severity. Click a pin for details.
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#1D304D] bg-[#0A1424] p-0.5">
+            <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {['All', ...incidentTypes].map((tab) => (
                 <button
                   key={tab}
@@ -309,7 +294,7 @@ export default function AdminDashboardPage() {
                   className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium ${
                     mapFilter === tab
                       ? 'bg-[#1D7DFA] text-white'
-                      : 'text-slate-300 hover:text-white'
+                      : 'text-slate-700 hover:text-slate-900'
                   }`}
                 >
                   {tab}
@@ -326,16 +311,16 @@ export default function AdminDashboardPage() {
           />
 
           {selectedIncident && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1A2B45] bg-[#0A1424] px-3 py-2 text-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[12px]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[#60A5FA]">{selectedIncident.id}</span>
-                <span className="font-medium text-white">{selectedIncident.title}</span>
+                <span className="font-semibold text-blue-600">{selectedIncident.id}</span>
+                <span className="font-medium text-slate-900">{selectedIncident.title}</span>
                 <PriorityBadge priority={selectedIncident.priority} />
                 <StatusBadge status={selectedIncident.status} />
               </div>
               <Link
                 href={`/admin/incidents/${selectedIncident.id}`}
-                className="flex items-center gap-0.5 text-[11px] font-medium text-[#60A5FA] no-underline hover:text-white"
+                className="flex items-center gap-0.5 text-[11px] font-medium text-blue-600 no-underline hover:text-slate-900"
               >
                 Open <ChevronRight className="h-3.5 w-3.5" />
               </Link>
@@ -347,13 +332,13 @@ export default function AdminDashboardPage() {
           {/* Latest alerts */}
           <div className={`${cardClass} space-y-2.5`}>
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-[14px] font-bold text-white">
-                <ShieldAlert className="h-4 w-4 text-red-400" />
+              <h3 className="flex items-center gap-2 text-[14px] font-bold text-slate-900">
+                <ShieldAlert className="h-4 w-4 text-red-700" />
                 Latest Emergency Alerts
               </h3>
               <Link
                 href="/admin/incidents"
-                className="flex items-center gap-0.5 text-[11px] font-medium text-[#60A5FA] no-underline hover:text-white"
+                className="flex items-center gap-0.5 text-[11px] font-medium text-blue-600 no-underline hover:text-slate-900"
               >
                 View All <ChevronRight className="h-3.5 w-3.5" />
               </Link>
@@ -364,45 +349,45 @@ export default function AdminDashboardPage() {
                 <Link
                   key={incident.id}
                   href={`/admin/incidents/${incident.id}`}
-                  className="block w-full space-y-1 rounded-lg border border-[#1A2B45] bg-[#0A1424] p-2.5 no-underline transition-colors hover:border-[#2589F5]/45"
+                  className="block w-full space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-2.5 no-underline transition-colors hover:border-[#2589F5]/45"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[12px] font-semibold text-white">
+                    <span className="truncate text-[12px] font-semibold text-slate-900">
                       {incident.title}
                     </span>
                     <PriorityBadge priority={incident.priority} />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>{[incident.location, incident.province].filter(Boolean).join(', ')}</span>
                     <span>{formatReportedAt(incident.reportedAt)}</span>
                   </div>
                 </Link>
               ))}
               {!loading && recentIncidents.length === 0 && (
-                <p className="text-[12px] text-slate-400">No incidents reported yet.</p>
+                <p className="text-[12px] text-slate-500">No incidents reported yet.</p>
               )}
             </div>
           </div>
 
           {/* System status */}
           <div className={`${cardClass} space-y-2.5`}>
-            <h3 className="flex items-center gap-2 text-[14px] font-bold text-white">
-              <Activity className="h-4 w-4 text-emerald-400" />
+            <h3 className="flex items-center gap-2 text-[14px] font-bold text-slate-900">
+              <Activity className="h-4 w-4 text-emerald-700" />
               System Status
             </h3>
             <div className="space-y-2">
               {systemStatus.map((service) => (
                 <div
                   key={service.name}
-                  className="flex items-center justify-between rounded-lg border border-[#1A2B45] bg-[#0A1424] px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[12px]"
                 >
                   <div>
-                    <div className="font-medium text-slate-200">{service.name}</div>
-                    <div className="text-[10px] text-slate-400">{service.metric}</div>
+                    <div className="font-medium text-slate-800">{service.name}</div>
+                    <div className="text-[10px] text-slate-500">{service.metric}</div>
                   </div>
                   <span
                     className={`flex items-center gap-1 text-[11px] font-semibold ${
-                      service.ok ? 'text-emerald-400' : 'text-amber-400'
+                      service.ok ? 'text-emerald-700' : 'text-amber-700'
                     }`}
                   >
                     <span
@@ -424,8 +409,8 @@ export default function AdminDashboardPage() {
         <div className={`${cardClass} space-y-3`}>
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-[14px] font-bold text-white">Incident Statistics</h3>
-              <p className="text-[11px] text-slate-400">
+              <h3 className="text-[14px] font-bold text-slate-900">Incident Statistics</h3>
+              <p className="text-[11px] text-slate-500">
                 Reported incidents over the selected window
               </p>
             </div>
@@ -438,7 +423,7 @@ export default function AdminDashboardPage() {
                   className={`cursor-pointer rounded px-2 py-0.5 text-[10px] font-semibold ${
                     statsRange === range
                       ? 'bg-[#1D7DFA] text-white'
-                      : 'bg-[#0A1424] text-slate-400 hover:text-white'
+                      : 'bg-slate-50 text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   {range}
@@ -470,13 +455,13 @@ export default function AdminDashboardPage() {
 
         <div className={`${cardClass} flex flex-col justify-between`}>
           <div>
-            <h3 className="text-[14px] font-bold text-white">Response Progress</h3>
-            <p className="text-[11px] text-slate-400">Share of incidents at each stage</p>
+            <h3 className="text-[14px] font-bold text-slate-900">Response Progress</h3>
+            <p className="text-[11px] text-slate-500">Share of incidents at each stage</p>
           </div>
           <div className="flex items-center gap-8 py-2">
             <div className="relative h-24 w-24 shrink-0">
               <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-                <circle cx="18" cy="18" r="14" fill="none" stroke="#182B47" strokeWidth="4.2" />
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" strokeWidth="4.2" />
                 {donutSegments
                   .filter((segment) => segment.length > 0)
                   .map((segment) => (
@@ -495,20 +480,20 @@ export default function AdminDashboardPage() {
                   ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[15px] font-bold leading-none text-white">
+                <span className="text-[15px] font-bold leading-none text-slate-900">
                   {Math.round(percent(counts.resolved))}%
                 </span>
-                <span className="mt-0.5 text-[9px] text-slate-400">Resolved</span>
+                <span className="mt-0.5 text-[9px] text-slate-500">Resolved</span>
               </div>
             </div>
             <div className="flex-1 space-y-2 text-[12px]">
               {donut.map((segment) => (
                 <div key={segment.label} className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-slate-300">
+                  <span className="flex items-center gap-2 text-slate-700">
                     <span className={`h-2.5 w-2.5 rounded-full ${segment.dot}`} />
                     {segment.label}
                   </span>
-                  <span className="font-semibold text-white">{segment.value}</span>
+                  <span className="font-semibold text-slate-900">{segment.value}</span>
                 </div>
               ))}
             </div>
@@ -519,10 +504,10 @@ export default function AdminDashboardPage() {
       {/* Row 4: recent reports */}
       <div className={cardClass}>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[15px] font-bold text-white">Recent Emergency Reports</h3>
+          <h3 className="text-[15px] font-bold text-slate-900">Recent Emergency Reports</h3>
           <Link
             href="/admin/incidents"
-            className="flex items-center gap-1 text-[12px] font-medium text-[#60A5FA] no-underline hover:text-white"
+            className="flex items-center gap-1 text-[12px] font-medium text-blue-600 no-underline hover:text-slate-900"
           >
             View All <ChevronRight className="h-3.5 w-3.5" />
           </Link>
@@ -531,7 +516,7 @@ export default function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#1A2B45] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 <th className="py-2 pr-2">Incident ID</th>
                 <th className="px-2 py-2">Title</th>
                 <th className="px-2 py-2">Location</th>
@@ -540,10 +525,10 @@ export default function AdminDashboardPage() {
                 <th className="py-2 pl-2 text-right">Reported</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#17263E] text-[12px]">
+            <tbody className="divide-y divide-slate-100 text-[12px]">
               {recentIncidents.slice(0, 5).map((incident) => (
-                <tr key={incident.id} className="hover:bg-[#13243E]/60">
-                  <td className="py-2.5 pr-2 font-semibold text-[#60A5FA]">
+                <tr key={incident.id} className="hover:bg-slate-50">
+                  <td className="py-2.5 pr-2 font-semibold text-blue-600">
                     <Link
                       href={`/admin/incidents/${incident.id}`}
                       className="no-underline hover:underline"
@@ -551,8 +536,8 @@ export default function AdminDashboardPage() {
                       {incident.id}
                     </Link>
                   </td>
-                  <td className="px-2 py-2.5 font-medium text-white">{incident.title}</td>
-                  <td className="px-2 py-2.5 text-slate-300">
+                  <td className="px-2 py-2.5 font-medium text-slate-900">{incident.title}</td>
+                  <td className="px-2 py-2.5 text-slate-700">
                     {[incident.location, incident.province].filter(Boolean).join(', ')}
                   </td>
                   <td className="px-2 py-2.5">
@@ -561,7 +546,7 @@ export default function AdminDashboardPage() {
                   <td className="px-2 py-2.5">
                     <StatusBadge status={incident.status} />
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pl-2 text-right font-mono text-slate-300">
+                  <td className="whitespace-nowrap py-2.5 pl-2 text-right font-mono text-slate-700">
                     {formatReportedAt(incident.reportedAt)}
                   </td>
                 </tr>

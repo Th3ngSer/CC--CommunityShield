@@ -6,41 +6,15 @@ import { Download, RefreshCw } from 'lucide-react';
 import { AdminPageActions } from '../components/admin-header';
 import { IncidentFiltersBar } from '../components/incident-filters';
 import { IncidentTable } from '../components/incident-table';
-import { statusLabel } from '../components/status-badge';
 import { USE_MOCK } from '../api/api';
+import { useAdminSettings } from '../hooks/use-admin-settings';
 import { toDateKey, useIncidentFilters } from '../hooks/use-incident-filters';
 import { useIncidents } from '../hooks/use-incidents';
-import type { AdminIncident, IncidentFilters, Responder } from '../types/types';
+import { exportIncidentsCsv } from '../lib/export-csv';
+import type { IncidentFilters, Responder } from '../types/types';
 
 const actionButtonClass =
-  'flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#24324A] bg-[#18243A] px-3.5 py-2 text-[12px] font-medium text-slate-200 hover:bg-[#1F2D47] hover:text-white';
-
-const PAGE_SIZE = 10;
-
-function exportCsv(incidents: AdminIncident[]) {
-  const headers = ['ID', 'Title', 'Type', 'Location', 'Province', 'Severity', 'Status', 'Reported'];
-  const rows = incidents.map((incident) =>
-    [
-      incident.id,
-      incident.title,
-      incident.type,
-      incident.location,
-      incident.province,
-      incident.priority,
-      statusLabel(incident.status),
-      incident.reportedAt,
-    ]
-      .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-      .join(','),
-  );
-  const csv = [headers.join(','), ...rows].join('\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'community-shield-incidents.csv';
-  link.click();
-  URL.revokeObjectURL(url);
-}
+  'flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-medium text-slate-800 hover:bg-slate-100 hover:text-slate-900';
 
 // Page numbers to show: all when few, otherwise a window around the current page.
 function pageWindow(current: number, total: number) {
@@ -54,6 +28,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
   const { filters, setFilters, filteredIncidents } = useIncidentFilters(incidents, initialSearch);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const { incidentsPageSize: pageSize } = useAdminSettings();
 
   const types = useMemo(
     () => [...new Set(incidents.map((i) => i.type))].sort((a, b) => a.localeCompare(b)),
@@ -74,10 +49,10 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
     : undefined;
   const recordsLabel = `${USE_MOCK ? 'Demonstration dataset' : 'Live dataset'} • ${total} total records`;
 
-  const totalPages = Math.max(1, Math.ceil(filteredIncidents.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredIncidents.length / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const firstRow = (currentPage - 1) * PAGE_SIZE;
-  const pageRows = filteredIncidents.slice(firstRow, firstRow + PAGE_SIZE);
+  const firstRow = (currentPage - 1) * pageSize;
+  const pageRows = filteredIncidents.slice(firstRow, firstRow + pageSize);
 
   function handleFiltersChange(next: IncidentFilters) {
     setFilters(next);
@@ -129,7 +104,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
         </button>
         <button
           type="button"
-          onClick={() => exportCsv(filteredIncidents)}
+          onClick={() => exportIncidentsCsv(filteredIncidents)}
           disabled={filteredIncidents.length === 0}
           className={`${actionButtonClass} disabled:cursor-not-allowed disabled:opacity-50`}
         >
@@ -139,7 +114,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
       </AdminPageActions>
 
       {error && (
-        <p className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[12px] text-red-400">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
           {error}
         </p>
       )}
@@ -154,9 +129,9 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
       />
 
       {/* Incidents table */}
-      <div className="overflow-hidden rounded-xl border border-[#24324A] bg-[#18243A]">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {loading ? (
-          <p className="p-10 text-center text-[12px] text-slate-400">Loading incidents...</p>
+          <p className="p-10 text-center text-[12px] text-slate-500">Loading incidents...</p>
         ) : (
           <IncidentTable
             incidents={pageRows}
@@ -167,16 +142,16 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
           />
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#24324A] px-4 py-3 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-[11px] text-slate-500">
           <div className="flex items-center gap-3">
             <span>
               Showing{' '}
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-slate-900">
                 {filteredIncidents.length === 0
                   ? 0
                   : `${firstRow + 1}–${firstRow + pageRows.length}`}
               </span>{' '}
-              of <span className="font-semibold text-white">{filteredIncidents.length}</span>{' '}
+              of <span className="font-semibold text-slate-900">{filteredIncidents.length}</span>{' '}
               incidents
             </span>
           </div>
@@ -186,7 +161,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
               type="button"
               onClick={() => setPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`${pagerButtonClass} border-[#24324A] bg-[#111C2E] text-slate-300 hover:text-white`}
+              className={`${pagerButtonClass} border-slate-200 bg-white text-slate-700 hover:text-slate-900`}
             >
               Previous
             </button>
@@ -199,7 +174,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
                 className={`${pagerButtonClass} ${
                   number === currentPage
                     ? 'border-[#2589F5] bg-[#1D7DFA] text-white'
-                    : 'border-[#24324A] bg-[#111C2E] text-slate-300 hover:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {number}
@@ -209,7 +184,7 @@ export function IncidentsView({ initialSearch = '' }: { initialSearch?: string }
               type="button"
               onClick={() => setPage(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className={`${pagerButtonClass} border-[#24324A] bg-[#111C2E] text-slate-300 hover:text-white`}
+              className={`${pagerButtonClass} border-slate-200 bg-white text-slate-700 hover:text-slate-900`}
             >
               Next
             </button>

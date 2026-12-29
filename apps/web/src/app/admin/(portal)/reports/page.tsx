@@ -1,13 +1,5 @@
-import { BarChart3 } from 'lucide-react';
-
-import { ComingSoon } from '@/admin-portal/components/coming-soon';
+import { ReportsView } from '@/admin-portal/views/reports-view';
 
 export default function ReportsAnalyticsPage() {
-  return (
-    <ComingSoon
-      icon={BarChart3}
-      title="Reports & Analytics"
-      description="Trends by province, incident type and response time, with exportable reports."
-    />
-  );
+  return <ReportsView />;
 }

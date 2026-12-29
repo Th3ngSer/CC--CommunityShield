@@ -10,6 +10,9 @@ export interface AdminIncident {
   description: string;
   location: string;
   province: string;
+  /** Exact report position when the API has one; the map falls back to the province centre. */
+  latitude?: number;
+  longitude?: number;
   priority: IncidentPriority;
   status: IncidentStatus;
   reporterName: string;

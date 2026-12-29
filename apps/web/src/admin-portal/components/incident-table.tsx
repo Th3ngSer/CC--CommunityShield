@@ -85,8 +85,8 @@ export function IncidentTable({
   if (incidents.length === 0) {
     return (
       <div className="p-10 text-center">
-        <p className="text-[13px] font-medium text-white">No incidents found</p>
-        <p className="mt-1 text-[12px] text-slate-400">Try changing your search or filters.</p>
+        <p className="text-[13px] font-medium text-slate-900">No incidents found</p>
+        <p className="mt-1 text-[12px] text-slate-500">Try changing your search or filters.</p>
       </div>
     );
   }
@@ -100,7 +100,7 @@ export function IncidentTable({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#24324A] text-[11px] text-slate-400">
+            <tr className="border-b border-slate-200 text-[11px] text-slate-500">
               <th className={`${headClass} pl-4`}>Incident ID</th>
               <th className={headClass}>Incident Title</th>
               <th className={headClass}>Type</th>
@@ -113,10 +113,10 @@ export function IncidentTable({
               <th className={`${headClass} pr-4 text-right`}>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#1F2C42] text-[12px]">
+          <tbody className="divide-y divide-slate-100 text-[12px]">
             {incidents.map((incident) => (
-              <tr key={incident.id} className="transition-colors hover:bg-[#1C2A42]">
-                <td className="whitespace-nowrap py-3.5 pl-4 pr-3 font-mono text-[12px] text-[#60A5FA]">
+              <tr key={incident.id} className="transition-colors hover:bg-slate-100">
+                <td className="whitespace-nowrap py-3.5 pl-4 pr-3 font-mono text-[12px] text-blue-600">
                   <Link
                     href={`/admin/incidents/${incident.id}`}
                     className="no-underline hover:underline"
@@ -124,19 +124,19 @@ export function IncidentTable({
                     {incident.id}
                   </Link>
                 </td>
-                <td className="max-w-56 px-3 py-3.5 font-medium leading-snug text-white">
+                <td className="max-w-56 px-3 py-3.5 font-medium leading-snug text-slate-900">
                   {incident.title}
                 </td>
-                <td className="whitespace-nowrap px-3 py-3.5 text-slate-400">{incident.type}</td>
+                <td className="whitespace-nowrap px-3 py-3.5 text-slate-500">{incident.type}</td>
                 <td className="px-3 py-3.5">
-                  <div className="whitespace-nowrap text-slate-200">
+                  <div className="whitespace-nowrap text-slate-800">
                     {incident.province || incident.location}
                   </div>
                   {incident.province && incident.location && (
                     <div className="text-[10.5px] text-slate-500">{incident.location}</div>
                   )}
                 </td>
-                <td className="whitespace-nowrap px-3 py-3.5 font-mono text-[11px] text-slate-400">
+                <td className="whitespace-nowrap px-3 py-3.5 font-mono text-[11px] text-slate-500">
                   {incident.reporterName}
                 </td>
                 <td className="px-3 py-3.5">
@@ -145,12 +145,12 @@ export function IncidentTable({
                 <td className="px-3 py-3.5">
                   <StatusBadge status={incident.status} />
                 </td>
-                <td className="whitespace-nowrap px-3 py-3.5 font-mono text-[11px] text-slate-400">
+                <td className="whitespace-nowrap px-3 py-3.5 font-mono text-[11px] text-slate-500">
                   {formatTableDate(incident.reportedAt)}
                 </td>
                 <td
                   className={`whitespace-nowrap px-3 py-3.5 ${
-                    incident.assignedTeam ? 'text-slate-200' : 'text-slate-500'
+                    incident.assignedTeam ? 'text-slate-800' : 'text-slate-500'
                   }`}
                 >
                   {incident.assignedTeam ?? 'Unassigned'}
@@ -166,7 +166,7 @@ export function IncidentTable({
                     aria-label={`Actions for ${incident.id}`}
                     aria-haspopup="menu"
                     aria-expanded={menu?.incident.id === incident.id}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#24324A] bg-[#111C2E] text-slate-300 hover:text-white"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:text-slate-900"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
@@ -189,12 +189,12 @@ export function IncidentTable({
           <div
             role="menu"
             style={{ top: menu.top, right: menu.right }}
-            className="fixed z-50 w-44 rounded-lg border border-[#24324A] bg-[#111C2E] p-1 shadow-xl shadow-black/40"
+            className="fixed z-50 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10"
           >
             <Link
               href={`/admin/incidents/${menuIncident.id}`}
               role="menuitem"
-              className={`${menuItemClass} text-slate-200 hover:bg-[#1C2A42] hover:text-white`}
+              className={`${menuItemClass} text-slate-800 hover:bg-slate-100 hover:text-slate-900`}
             >
               <Eye className="h-3.5 w-3.5" />
               View details
@@ -208,7 +208,7 @@ export function IncidentTable({
                   onVerify(menuIncident.id);
                   setMenu(null);
                 }}
-                className={`${menuItemClass} text-emerald-400 enabled:hover:bg-[#1C2A42]`}
+                className={`${menuItemClass} text-emerald-700 enabled:hover:bg-slate-100`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Verify
@@ -223,7 +223,7 @@ export function IncidentTable({
                   setRejecting(menuIncident);
                   setMenu(null);
                 }}
-                className={`${menuItemClass} text-red-400 enabled:hover:bg-[#1C2A42]`}
+                className={`${menuItemClass} text-red-700 enabled:hover:bg-slate-100`}
               >
                 <X className="h-3.5 w-3.5" />
                 Reject
@@ -238,7 +238,7 @@ export function IncidentTable({
                   setAssigning(menuIncident);
                   setMenu(null);
                 }}
-                className={`${menuItemClass} text-[#60A5FA] enabled:hover:bg-[#1C2A42]`}
+                className={`${menuItemClass} text-blue-600 enabled:hover:bg-slate-100`}
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 Assign team
@@ -269,16 +269,16 @@ export function IncidentTable({
             role="dialog"
             aria-modal="true"
             aria-labelledby="reject-title"
-            className="w-full max-w-md space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] p-5"
+            className="w-full max-w-md space-y-3 rounded-xl border border-slate-200 bg-white p-5"
           >
             <div>
-              <h3 id="reject-title" className="text-[14px] font-bold text-white">
+              <h3 id="reject-title" className="text-[14px] font-bold text-slate-900">
                 Reject {rejecting.id}
               </h3>
-              <p className="mt-0.5 text-[12px] text-slate-400">{rejecting.title}</p>
+              <p className="mt-0.5 text-[12px] text-slate-500">{rejecting.title}</p>
             </div>
             <div className="space-y-1">
-              <label htmlFor="table-rejection-reason" className="text-[11px] text-slate-400">
+              <label htmlFor="table-rejection-reason" className="text-[11px] text-slate-500">
                 Reason for Rejection
               </label>
               <textarea
@@ -288,7 +288,7 @@ export function IncidentTable({
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 placeholder="Explain why this incident is rejected..."
-                className="w-full rounded-lg border border-[#24324A] bg-[#111C2E] px-3 py-2 text-[12px] text-white placeholder:text-slate-500 focus:border-[#2589F5] focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-900 placeholder:text-slate-400 focus:border-[#2589F5] focus:outline-none"
               />
             </div>
             <div className="flex justify-end gap-2">
@@ -298,7 +298,7 @@ export function IncidentTable({
                   setRejecting(null);
                   setReason('');
                 }}
-                className="cursor-pointer rounded-lg border border-[#24324A] bg-[#111C2E] px-3 py-1.5 text-[12px] text-slate-300 hover:text-white"
+                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] text-slate-700 hover:text-slate-900"
               >
                 Cancel
               </button>
@@ -321,13 +321,13 @@ export function IncidentTable({
             role="dialog"
             aria-modal="true"
             aria-labelledby="assign-title"
-            className="w-full max-w-md space-y-3 rounded-xl border border-[#24324A] bg-[#18243A] p-5"
+            className="w-full max-w-md space-y-3 rounded-xl border border-slate-200 bg-white p-5"
           >
             <div>
-              <h3 id="assign-title" className="text-[14px] font-bold text-white">
+              <h3 id="assign-title" className="text-[14px] font-bold text-slate-900">
                 Assign {assigning.id}
               </h3>
-              <p className="mt-0.5 text-[12px] text-slate-400">{assigning.title}</p>
+              <p className="mt-0.5 text-[12px] text-slate-500">{assigning.title}</p>
             </div>
             <AssignResponderPanel
               bare
